@@ -50,3 +50,10 @@ Runner: `tools\autotest\mod\gamedata\scripts\zzz_claude_autotest_dg.script`, `ru
 - 2026-11-26, 1.0.5 zip, profile `Claude Test`: 17 of 18 PASS; `walk_mute` FAIL = `once_other_line` (mod bug in
   `play_once`, see CLAUDE.md). Reports: `reports\autotest-20261126-151509.txt`, `-152147.txt`.
 - 2026-11-26, 1.0.6 (copied into `Claude Autotest`): basics, walk_mute, walk_vanilla PASS (`reports\autotest-20261126-153559.txt`).
+
+## 1.0.7 cooldown regression checks
+
+- Use the same eligible NPC with a nonzero cooldown. Force the first chance roll to miss and the second to succeed. The first open leaves `last_greet` empty, the second records a greeting, and a third immediate open is blocked.
+- Refuse the first sound request while an unrelated theme is in the NPC sound slot. Keep its state unchanged and verify that `last_greet` stays empty. Allow the next request and verify it starts the cooldown.
+- Repeat with the requested theme already in the sound slot and the playback flag reset by the dialog-open path. A refused request leaves the flag enabled and the cooldown unset. A replay disables the flag and starts the cooldown.
+- Repeat successful playback with the Monolith Voice Greetings provider. An NPC without the relevant voice set leaves the in-game result inconclusive. Listening is required to verify audibility.

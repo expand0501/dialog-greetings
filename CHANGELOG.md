@@ -1,5 +1,6 @@
 # Changelog - Dialog Greetings by Expand
 
+- 1.0.7: failed chance rolls and refused sound requests no longer start the dialog greeting cooldown.
 - 1.0.6: fixed a Lua error in the once-per-visit check (`play_once`): it compared `xr_sound.sound_table[id]` with the
   theme by `==`, and luabind `npc_sound` objects have no `==` operator, so asking for a `ONCE_THEMES` line while the NPC
   was saying another line threw `No such operator [__eq] defined in class [npc_sound]` into the caller (xr_meet). Now

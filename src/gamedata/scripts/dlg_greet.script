@@ -1,4 +1,4 @@
--- Dialog Greetings 1.0.6 by Expand
+-- Dialog Greetings 1.0.7 by Expand
 -- Stalkers say their greeting line when you open a dialog with them, and (MCM) no longer greet you
 -- when you just walk past them.
 --
@@ -384,7 +384,6 @@ local function greet(npc_id)
 		return
 	end
 	if CHANCE < 100 and random(100) > CHANCE then
-		last_greet[npc_id] = now
 		dbg("npc %s: chance roll failed", npc_id)
 		return
 	end
@@ -409,9 +408,20 @@ local function greet(npc_id)
 		play_theme = THEME
 	end
 
-	last_greet[npc_id] = now
+	local sounds = xr_sound.sound_table
+	local selected = themes[play_theme]
+	local same_theme = sounds and rawequal(sounds[npc_id], selected)
+	local can_play = sound_theme.can_play_sound
+	-- PDA resets the playback flag on dialog open. A same-theme restart reuses the sound table entry.
+	local can_restart = same_theme and can_play and can_play[npc_id] ~= false
 	xr_sound.set_sound_play(npc_id, play_theme)
-	dbg("npc %s (%s) greets with %s", npc_id, npc:name(), play_theme)
+	if sounds and rawequal(sounds[npc_id], selected) and
+		(not same_theme or (can_restart and can_play[npc_id] == false)) then
+		last_greet[npc_id] = now
+		dbg("npc %s (%s) greets with %s", npc_id, npc:name(), play_theme)
+	else
+		dbg("npc %s: greeting playback not confirmed for %s", npc_id, play_theme)
+	end
 end
 
 -- The NPC the actor is talking to. pda.actor_menu_mode(10) fills used_npc_id with the first NPC in

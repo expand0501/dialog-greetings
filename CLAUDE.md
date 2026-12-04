@@ -77,6 +77,12 @@ In `mod.json`, both readme titles + history, script header, both MCM text files 
 - Checks before greeting: actor alive, NPC stalker and alive, not hostile (`npc:relation(actor)`), not companion
   (`npcx_is_companion`, MCM), not wounded (`xr_wounded.is_wounded`), cooldown, chance.
 
+- Greeting cooldown (1.0.7): set only when the requested theme enters `xr_sound.sound_table`, or when
+  replaying a theme already in the slot flips `sound_theme.can_play_sound[id]` to false. PDA resets the flag
+  when opening the dialog. Failed chance rolls and unconfirmed playback remain eligible on the next open.
+  LuaJIT 2.0 fixtures: chance retry, refused playback retry, same-theme replay, provider playback all pass.
+  In-game verification is pending.
+
 ## Profiles
 - `v31.1 - radiation rework` and `G.A.M.M.A`: no conflicting mods found (no enabled mod overrides `xr_sound.script`,
   `sound_theme.script` or `[meet_hello]`). GAMMA `dev2` (2026-11-14): same, Anti-Lag doesn't touch these scripts.
