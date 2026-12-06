@@ -1,5 +1,8 @@
 # Changelog - Dialog Greetings by Expand
 
+- 1.0.8: count successful same-theme greeting restarts when the PDA resets another NPC. Clear obsolete
+  weapon-reaction overrides on entering `no_meet`. Keep ordinary `meet_wait` prompts audible with weapon
+  warnings muted. Skip provider themes that have no sounds for the current NPC.
 - 1.0.7: failed chance rolls and refused sound requests no longer start the dialog greeting cooldown.
 - 1.0.6: fixed a Lua error in the once-per-visit check (`play_once`): it compared `xr_sound.sound_table[id]` with the
   theme by `==`, and luabind `npc_sound` objects have no `==` operator, so asking for a `ONCE_THEMES` line while the NPC

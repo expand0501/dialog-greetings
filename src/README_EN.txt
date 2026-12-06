@@ -1,4 +1,4 @@
-Dialog Greetings 1.0.7 by Expand
+Dialog Greetings 1.0.8 by Expand
 Stalkers greet you when you start talking to them - not every time you walk past.
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
@@ -43,14 +43,15 @@ COMPATIBILITY
 - Doesn't replace any game script. Adds one sound section (dlg_greet_hello) that uses the
   vanilla greeting voice files, so voice packs that replace those files are used too.
 - Walking-past muting filters the vanilla greeting sound (meet_hello) and, if enabled, the
-  weapon warnings (meet_wait, meet_hide_weapon, meet_stop) wherever they are played.
+  weapon warnings (meet_hide_weapon, meet_stop) wherever they are played.
   It also mutes three Rostok guards (Zhorik on the stairs to the bar, Garik at the bar door,
   the Duty guard on the hangar catwalk), whose line played every time you passed them.
   The Rostok informant keeps his line, but says it only once per visit.
 
 FOR MOD AUTHORS
 - dlg_greet.add_greeting_provider(fn): fn(npc, npc_id) returns the name of a sound theme
-  the stalker plays as his dialog greeting (or nil). Use play_always = true in that theme.
+  the stalker plays as his dialog greeting (or nil). Use play_always = true and
+  register sounds for that stalker before returning an NPC sound theme.
 - dlg_greet.walk_hello_muted(): true when walking-past greetings are muted.
 
 PERFORMANCE
@@ -58,6 +59,10 @@ No per-frame work: one check when a dialog opens and one table lookup when a sta
 starts a voice line.
 
 VERSION HISTORY
+1.0.8 - The cooldown counts a greeting restart even if the PDA reset another NPC.
+        The weapon-reaction option respects changes to an NPC's meet scheme.
+        Ordinary conversation prompts stay audible with weapon warnings muted.
+        If a provider lacks sounds for this NPC, other greetings stay available.
 1.0.7 - The greeting cooldown starts only when a greeting plays.
 1.0.6 - Fixed a script error when the Rostok informant's once-per-visit line was
         requested while he was saying another line.

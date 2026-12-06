@@ -1,7 +1,14 @@
 # Dialog Greetings: automatic in-game tests
 
+## 1.0.8 regression checks
+
+- In a live meet storage, switch from a normal meet to `no_meet`. Toggle the MCM weapon-reaction option both ways. The current scheme's distances and animations should remain intact, and the normal option behavior should resume when the NPC goes back to its original scheme.
+- Reopen a dialog while its greeting is still in the sound slot and the sound flag is false. Simulate the PDA resetting a different NPC. Confirm that a successful replay starts the cooldown, a refused attempt can be retried, and an intervening sound wrapper can still refuse the request.
+- With the weapon-warning mute on, confirm that `meet_wait` reaches vanilla and that `meet_hide_weapon` and `meet_stop` stay muted. In game, approach a neutral stalker with the weapon lowered and then raised.
+- Register a loaded NPC theme that has no sounds for the partner. Confirm that a later eligible provider can greet and that the default greeting plays when no provider is eligible.
+
 Runner: `tools\autotest\mod\gamedata\scripts\zzz_claude_autotest_dg.script`, `run.ps1 -Suite dg` (log
-`claude_autotest_dg.log`). Tests the installed zip unchanged. Profile `Claude Test`, save `claude_test`.
+`claude_autotest_dg.log`). Use the installed ZIP or the workspace live link. Profile `Claude Test`, save `claude_test`.
 
 ## How the runner sees the mod
 - MCM values per scenario in memory (`ui_mcm.get` wrapper), debug log on, `[DialogGreetings]` lines captured.

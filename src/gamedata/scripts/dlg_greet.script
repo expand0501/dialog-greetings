@@ -1,4 +1,4 @@
--- Dialog Greetings 1.0.7 by Expand
+-- Dialog Greetings 1.0.8 by Expand
 -- Stalkers say their greeting line when you open a dialog with them, and (MCM) no longer greet you
 -- when you just walk past them.
 --
@@ -12,7 +12,7 @@
 --    [meet_hello] shares one 7-10 s cooldown between ALL stalkers, so it would often stay silent.
 --  * Walking past: the meet scheme (xr_meet.script) plays "meet_hello" through xr_sound.set_sound_play
 --    when you come within 3 m. We wrap set_sound_play and drop that theme (MCM mute_hello), and
---    optionally the weapon warnings meet_wait / meet_hide_weapon / meet_stop (MCM mute_warnings).
+--    optionally the weapon warnings meet_hide_weapon / meet_stop (MCM mute_warnings).
 --    Story NPCs with their own walking-past line (meet close_snd_hello, or a logic effect
 --    %=play_sound(theme)% when you enter a zone; both end in set_sound_play) are listed by theme name
 --    in HELLO_THEMES, e.g. the Rostok guards (vanilla script_sound_l05_bar.ltx). Lines in ONCE_THEMES
@@ -36,7 +36,7 @@ local HELLO_THEMES   = {
 	-- on_actor_in_zone = bar_angar_warn_zone | %=play_sound(...)%, repeats every 16-25 s while you are there
 	bar_dolg_hangar_bridge_hello = true,
 }
-local WARNING_THEMES = { meet_wait = true, meet_hide_weapon = true, meet_stop = true }
+local WARNING_THEMES = { meet_hide_weapon = true, meet_stop = true }
 -- walking-past lines that play once per level visit (with mute_hello on), then stay muted until the
 -- level is loaded again (level change or save load)
 local ONCE_THEMES = {
@@ -123,7 +123,7 @@ local COND_EQ, COND_NEG = 3, 4               -- xr_logic.extract_conditions: '='
 local orig_init_meet                         -- xr_meet.init_meet before our wrapper; nil = not installed
 local filtered_of = setmetatable({}, { __mode = "k" })  -- original condlist -> filtered (or false = no change)
 local original_of = setmetatable({}, { __mode = "k" })  -- filtered condlist -> original
-local meet_records = setmetatable({}, { __mode = "k" }) -- meet storage st -> { field = original condlist }
+local meet_records = setmetatable({}, { __mode = "k" }) -- meet storage st -> section and its original condlists
 
 -- Copy of a parsed condlist (xr_logic.parse_condlist format: { {result, checks, effects}, ... }) with
 -- =actor_has_weapon treated as false: entries needing it are dropped, !actor_has_weapon checks removed.
@@ -172,7 +172,7 @@ end
 
 -- Puts the original or the filtered condlists into one NPC's meet storage, per the option.
 local function apply_meet(st, rec)
-	for field, orig in pairs(rec) do
+	for field, orig in pairs(rec.fields) do
 		local v = orig
 		if NO_WEAPON_REACTION then
 			v = filtered_of[orig] or orig
@@ -192,8 +192,8 @@ local function record_meet(ini, section, st)
 			-- init_meet returns early when the section didn't change, leaving our filtered list in place
 			local orig = original_of[cur] or cur
 			if not (own_section and ini:line_exist(section, field)) and filter_condlist(orig) then
-				rec = rec or {}
-				rec[field] = orig
+				rec = rec or { section = st.meet_section, fields = {} }
+				rec.fields[field] = orig
 			end
 		end
 	end
@@ -203,8 +203,12 @@ end
 
 local function init_meet_wrapped(npc, ini, section, st, ...)
 	local r1, r2 = orig_init_meet(npc, ini, section, st, ...)
-	if type(st) == "table" and section ~= "no_meet" then
-		record_meet(ini, section, st)
+	if type(st) == "table" then
+		if section == "no_meet" then
+			meet_records[st] = nil
+		else
+			record_meet(ini, section, st)
+		end
 	end
 	return r1, r2
 end
@@ -227,7 +231,7 @@ local function apply_all_meets()
 	for _, s in pairs(db.storage) do
 		local st = s.meet
 		local rec = st and meet_records[st]
-		if rec then
+		if rec and st.meet_section == rec.section then
 			apply_meet(st, rec)
 			n = n + 1
 		end
@@ -321,7 +325,7 @@ end
 -- dlg_greet.add_greeting_provider(fn): fn(npc, npc_id) returns the name of a loaded sound theme that
 -- npc should play as his dialog greeting instead of [dlg_greet_hello], or nil to leave him to us.
 -- All our checks (hostile, wounded, companion, cooldown, chance) still run first. The theme should
--- have play_always = true, or the line is refused while he is saying another one.
+-- have play_always = true and an NPC sound theme must have sounds registered for this NPC.
 local greeting_providers = {}
 
 function add_greeting_provider(fn)
@@ -344,13 +348,61 @@ local function provided_theme(npc, npc_id)
 		local ok, name = pcall(greeting_providers[i], npc, npc_id)
 		if not ok then
 			printf("%s greeting provider error: %s", TAG, tostring(name))
-		elseif name and themes and themes[name] then
-			return name
 		elseif name then
-			dbg("provider gave unknown sound theme %s for npc %s", tostring(name), npc_id)
+			local theme = type(name) == "string" and themes and themes[name]
+			if not theme then
+				dbg("provider gave unknown sound theme %s for npc %s", tostring(name), npc_id)
+			elseif theme.class_id == "npc_sound" and not (theme.npc and theme.npc[npc_id]) then
+				dbg("provider theme %s has no sounds for npc %s", name, npc_id)
+			else
+				return name
+			end
 		end
 	end
 	return nil
+end
+
+-- When PDA resets a different NPC, a replay can keep both the same slot and the same false playback flag.
+-- Observe the Lua theme's play result for this request while preserving the xr_sound wrapper chain.
+local function confirm_replay(npc_id, name, theme)
+	local class = sound_theme[theme.class_id]
+	local play = class and class.play
+	if type(play) ~= "function" or theme.play ~= play then
+		xr_sound.set_sound_play(npc_id, name)
+		return false
+	end
+
+	local started = false
+	local function record_play(result, ...)
+		if result then started = true end
+		return result, ...
+	end
+	local function observe_play(self, id, ...)
+		if id == npc_id and rawequal(self, theme) then
+			return record_play(play(self, id, ...))
+		end
+		return play(self, id, ...)
+	end
+
+	class.play = observe_play
+	local ok, err = pcall(xr_sound.set_sound_play, npc_id, name)
+	if class.play == observe_play then class.play = play end
+	if not ok then error(err, 0) end
+	return started
+end
+
+local function start_greeting(npc_id, name, theme)
+	local sounds = xr_sound.sound_table
+	local same_theme = sounds and rawequal(sounds[npc_id], theme)
+	local can_play = sound_theme.can_play_sound
+	local can_restart = same_theme and can_play and can_play[npc_id] ~= false
+	if same_theme and theme.play_always and not can_restart then
+		return confirm_replay(npc_id, name, theme)
+	end
+
+	xr_sound.set_sound_play(npc_id, name)
+	return sounds and rawequal(sounds[npc_id], theme)
+		and (not same_theme or (can_restart and can_play[npc_id] == false))
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -408,15 +460,7 @@ local function greet(npc_id)
 		play_theme = THEME
 	end
 
-	local sounds = xr_sound.sound_table
-	local selected = themes[play_theme]
-	local same_theme = sounds and rawequal(sounds[npc_id], selected)
-	local can_play = sound_theme.can_play_sound
-	-- PDA resets the playback flag on dialog open. A same-theme restart reuses the sound table entry.
-	local can_restart = same_theme and can_play and can_play[npc_id] ~= false
-	xr_sound.set_sound_play(npc_id, play_theme)
-	if sounds and rawequal(sounds[npc_id], selected) and
-		(not same_theme or (can_restart and can_play[npc_id] == false)) then
+	if start_greeting(npc_id, play_theme, themes[play_theme]) then
 		last_greet[npc_id] = now
 		dbg("npc %s (%s) greets with %s", npc_id, npc:name(), play_theme)
 	else
