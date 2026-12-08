@@ -35,13 +35,27 @@ In `mod.json`, both readme titles + history, script header, both MCM text files 
   `meet_hide_weapon`) via `xr_sound.set_sound_play(id, snd)`. We wrap `xr_sound.set_sound_play` once in
   `on_game_start` (guard: `orig_set_sound_play`) and return nil for muted themes. Callers ignore the return value
   (and vanilla npc_sound has no `snd_obj`, so it is nil anyway). Our own theme name is never muted.
-- Story NPCs with a custom meet `close_snd_hello` theme pass the filter unless their theme is listed in
-  `HELLO_THEMES` (1.0.1: Rostok guards `bar_guard_prohodi` = Zhorik, `bar_guard_stop` = Garik, both `use = false`,
-  vanilla `configs\scripts\bar\bar_guard{1,2}.ltx`). Expand chose this per-name list over a general hook on
-  `xr_meet.init_meet` (2026-11-15): that hook depends on xr_meet internals (several mods replace the script,
-  Homestead writes `st.meet.close_snd_hello` itself), breaks live MCM toggling and hides story-state lines
-  (`zat_b3_tech_drink_no_more`, Beard's angry greeting). Add new offenders to the list when found.
-  Vanilla Anomaly configs (unpacked) for lookups: GitHub `Tosox/STALKER-Anomaly-gamedata`.
+- Own greetings (1.0.9, Expand's yes 2026-12-08; replaces the 1.0.1 per-name list for meet lines): about 35
+  story NPCs set `close_snd_hello` in their own meet section (Sakharov `yan_stalker_sakharov_greeting`, Rostok
+  Duty tech `bar_mech_meet`, traders, techs, barmen; Zhorik `bar_guard_prohodi`, Garik `bar_guard_stop`). xr_meet
+  plays it within `close_snd_distance` (default 3 m even when the section sets `close_distance = 0`), and our
+  generic theme used the profile's `snd_config` (Sakharov `stalker_1`; tech, Petrenko and Voronin all `dolg_1`),
+  so story NPCs greeted in the wrong voice and greeted when walked past.
+  `record_meet` stores `hello_of[st]` (theme set of the own condlist, without meet_hello and weapon warnings,
+  cached per memoized condlist) when `ini:line_exist(section, "close_snd_hello")`.
+  - Dialog open: provider first, then `own_greeting` picks the condlist with `xr_logic.pick_section_from_condlist`
+    (its effects run, as in xr_meet; `zat_b7` victims' `+zat_b7_sound_play` makes the second pick meet_hello).
+    Own theme with sounds for the NPC -> played; `nil` + story id -> silent; `nil` without story id (companions'
+    `beh_companion.ltx` meet) or meet_hello / warning / no sounds -> `dlg_greet_hello`. Only when
+    `st.meet.close_snd_hello` is still the recorded list (Homestead-style writers fall back to generic).
+  - Story themes lack `play_always`: `start_greeting` resets and clears `xr_sound.sound_table[id]` first (what
+    set_sound_play does for play_always themes). Our call skips our filter via `unfiltered_id` (`play_unfiltered`,
+    still through the whole wrapper chain).
+  - Walking past (mute_hello on): `is_own_hello` mutes those themes for that NPC; ONCE_THEMES checked first. Any
+    other path playing the same theme for that NPC is muted too (inference: none seen).
+  Expand's 2026-11-15 objections to an init_meet hook, now resolved: dependency accepted in 1.0.4; live toggle works
+  (checked at play time); story-state lines play on dialog open instead of being lost.
+  Vanilla Anomaly configs (unpacked): `reference\anomaly-1.5.3\configs`.
   Zhorik stands on the stairs to the bar (not the hangar catwalk). 1.0.2: the hangar catwalk guard is the Duty
   zoneguard (`bar_dolg_general_zoneguard_stalker`, name `GENERATE_NAME_senior_sergeant`, e.g. "Старшина Колмаков",
   has a dialog): `on_actor_in_zone = bar_angar_warn_zone | %=play_sound(bar_dolg_hangar_bridge_hello)%`, and
@@ -74,14 +88,23 @@ In `mod.json`, both readme titles + history, script header, both MCM text files 
   providers are asked (pcall, a broken one logs once per call) for a loaded theme name; that theme replaces
   `dlg_greet_hello` and skips our own `theme.npc` check. `walk_hello_muted()` returns `MUTE_HELLO`. Keep both
   stable: other mods call them.
-- Checks before greeting: actor alive, NPC stalker and alive, not hostile (`npc:relation(actor)`), not companion
+- Checks before greeting: actor alive, NPC stalker and alive, not hostile (`npc:relation(actor)`), not a rescue-task
+  hostage (`axr_task_manager.hostages_by_id[id]`, 1.0.9: hostage squads are companion squads, so the companion
+  check missed them with companions allowed), not companion
   (`npcx_is_companion`, MCM), not wounded (`xr_wounded.is_wounded`), cooldown, chance.
 
 - Greeting cooldown (1.0.7): set only when the requested theme enters `xr_sound.sound_table`, or when
   replaying a theme already in the slot flips `sound_theme.can_play_sound[id]` to false. PDA resets the flag
   when opening the dialog. Failed chance rolls and unconfirmed playback remain eligible on the next open.
   LuaJIT 2.0 fixtures: chance retry, refused playback retry, same-theme replay, provider playback all pass.
-  In-game verification is pending.
+  Published as stable v1.0.7 at Expand's request. In-game verification is pending.
+
+- 1.0.8 clears stale weapon-reaction records on `no_meet` and applies live changes only to the recorded
+  section. It preserves `meet_wait` conversation prompts and skips provider NPC themes with no sounds for the
+  partner. In the ambiguous same-theme replay case, it observes the Lua sound method's return during dispatch
+  and restores the method immediately afterward. In-memory LuaJIT regression fixtures and mod-check passed.
+  Expand confirmed the build in game on 2026-12-06. Published as stable v1.0.8 with the verified ZIP.
+  The updated automated suite remains pending.
 
 ## Profiles
 - `v31.1 - radiation rework` and `G.A.M.M.A`: no conflicting mods found (no enabled mod overrides `xr_sound.script`,

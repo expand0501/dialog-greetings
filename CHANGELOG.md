@@ -1,5 +1,12 @@
 # Changelog - Dialog Greetings by Expand
 
+- 1.0.9: story NPCs greet in their own voice. When the NPC's own meet section sets `close_snd_hello`
+  (Sakharov `yan_stalker_sakharov_greeting`, Rostok Duty technician `bar_mech_meet`, traders, techs, barmen),
+  the dialog greeting is the line that condlist picks instead of `dlg_greet_hello`, whose voice set comes from the
+  profile's `snd_config` (Sakharov `stalker_1`, the technician `dolg_1` = Petrenko's voice). A story NPC (story id)
+  whose section picks `nil` stays silent. With "No greeting when walking past" on, these own lines are muted for
+  that NPC when you pass (learned in the `xr_meet.init_meet` wrapper), so the per-name entries for Zhorik and Garik
+  are gone. Hostages of rescue tasks (`axr_task_manager.hostages_by_id`) never greet, also with companions allowed.
 - 1.0.8: count successful same-theme greeting restarts when the PDA resets another NPC. Clear obsolete
   weapon-reaction overrides on entering `no_meet`. Keep ordinary `meet_wait` prompts audible with weapon
   warnings muted. Skip provider themes that have no sounds for the current NPC.

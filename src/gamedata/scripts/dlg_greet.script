@@ -1,4 +1,4 @@
--- Dialog Greetings 1.0.8 by Expand
+-- Dialog Greetings 1.0.9 by Expand
 -- Stalkers say their greeting line when you open a dialog with them, and (MCM) no longer greet you
 -- when you just walk past them.
 --
@@ -7,16 +7,19 @@
 --    GetEvent("used_npc_id") and calls Register_UI("Dialog"), which sends GUI_on_show("Dialog").
 --    pda picks the first NPC in db.storage whose is_talking() is true, which can be another NPC, so we
 --    ask the engine for the real dialog partner (actor:get_talking_npc(), modded exes) and use
---    used_npc_id only as a fallback. There we play our own sound theme [dlg_greet_hello] (configs\misc\sound\script_sound_dlg_greet.ltx):
---    the same voice files as vanilla [meet_hello], but with play_always and no cooldown. Vanilla
---    [meet_hello] shares one 7-10 s cooldown between ALL stalkers, so it would often stay silent.
---  * Walking past: the meet scheme (xr_meet.script) plays "meet_hello" through xr_sound.set_sound_play
---    when you come within 3 m. We wrap set_sound_play and drop that theme (MCM mute_hello), and
---    optionally the weapon warnings meet_hide_weapon / meet_stop (MCM mute_warnings).
---    Story NPCs with their own walking-past line (meet close_snd_hello, or a logic effect
---    %=play_sound(theme)% when you enter a zone; both end in set_sound_play) are listed by theme name
---    in HELLO_THEMES, e.g. the Rostok guards (vanilla script_sound_l05_bar.ltx). Lines in ONCE_THEMES
---    play only once per level visit (e.g. the Rostok informant), then they are muted until the next load.
+--    used_npc_id only as a fallback. Story NPCs whose own meet section sets close_snd_hello (Sakharov,
+--    traders, technicians...) say the line it picks, in their own voice; a story NPC whose section
+--    picks nil stays silent. Everyone else gets our sound theme [dlg_greet_hello]
+--    (configs\misc\sound\script_sound_dlg_greet.ltx): the same voice files as vanilla [meet_hello], but
+--    with play_always and no cooldown. Vanilla [meet_hello] shares one 7-10 s cooldown between ALL
+--    stalkers, so it would often stay silent.
+--  * Walking past: the meet scheme (xr_meet.script) plays close_snd_hello ("meet_hello", or the NPC's
+--    own line) through xr_sound.set_sound_play when you come within 3 m. We wrap set_sound_play and drop
+--    those lines (MCM mute_hello): meet_hello by name, an NPC's own lines per NPC (learned from his meet
+--    section in the xr_meet.init_meet wrapper), and optionally the weapon warnings meet_hide_weapon /
+--    meet_stop (MCM mute_warnings). A walking-past line played by a logic effect %=play_sound(theme)%
+--    is listed by theme name in HELLO_THEMES. Lines in ONCE_THEMES play only once per level visit
+--    (e.g. the Rostok informant), then they are muted until the next load.
 --  * No per-frame work: one callback when a dialog opens, one table lookup per NPC sound request.
 --  * Nothing is saved. The theme state is saved by xr_sound by section name, so removing the mod is safe.
 
@@ -26,12 +29,10 @@ local sformat = string.format
 local TAG   = "[DialogGreetings]"
 local THEME = "dlg_greet_hello"   -- section in script_sound_dlg_greet.ltx
 
--- themes dropped by the walking-past filter
+-- themes dropped by the walking-past filter for every NPC. Lines from an NPC's own meet section
+-- (e.g. the Rostok guards Zhorik and Garik) are found per NPC and need no entry here.
 local HELLO_THEMES   = {
 	meet_hello        = true,
-	-- Rostok guards: their line plays every time you come back within range
-	bar_guard_prohodi = true,   -- Zhorik on the stairs to the bar, meet close_snd_hello (5 m, no dialog)
-	bar_guard_stop    = true,   -- Garik at the bar door, "stop", meet close_snd_hello (2 m, no dialog)
 	-- Duty zoneguard on the hangar catwalk, "go your way, stalker": bar_dolg_general_logic.ltx
 	-- on_actor_in_zone = bar_angar_warn_zone | %=play_sound(...)%, repeats every 16-25 s while you are there
 	bar_dolg_hangar_bridge_hello = true,
@@ -70,6 +71,7 @@ local last_greet = {}          -- npc id -> time_global() of his last dialog gre
 local once_played = {}         -- npc id -> { [theme] = true } for ONCE_THEMES lines played this level visit
 local get_talking_npc_ok       -- nil = not checked yet; true/false = engine has actor:get_talking_npc()
 local orig_set_sound_play      -- xr_sound.set_sound_play before our wrapper; nil = not installed
+local unfiltered_id            -- npc id whose set_sound_play call is our dialog greeting (skips the filter)
 local theme_error_logged = false
 
 local function dbg(fmt, ...)
@@ -181,9 +183,42 @@ local function apply_meet(st, rec)
 	end
 end
 
--- After xr_meet.init_meet: remember which fields hold a weapon check from the default meet.
+---------------------------------------------------------------------------------------------------
+-- An NPC's own greeting: close_snd_hello set by his own meet section
+---------------------------------------------------------------------------------------------------
+-- Story NPCs (Sakharov, traders, technicians, barmen...) set close_snd_hello to a theme recorded in
+-- their own voice. xr_meet plays it when you come within close_snd_distance (3 m by default), and we
+-- play it as the dialog greeting instead of [dlg_greet_hello], which uses the voice set of the NPC's
+-- profile (often a generic one: Sakharov has stalker_1, the Rostok Duty technician dolg_1 = Petrenko).
+local hello_of = setmetatable({}, { __mode = "k" })    -- meet storage st -> hello record (own close_snd_hello)
+local hello_cache = setmetatable({}, { __mode = "k" }) -- parsed condlist -> hello record (shared, like the list)
+
+-- Record of one parsed close_snd_hello condlist: the list and the set of themes it can pick.
+-- meet_hello and the weapon warnings are left out: the name filters handle them for every NPC.
+local function hello_record(list)
+	local rec = hello_cache[list]
+	if rec then return rec end
+	local themes = {}
+	for i = 1, #list do
+		local name = list[i][1]
+		if type(name) == "string" and name ~= "" and name ~= "nil" and name ~= "meet_hello"
+			and not WARNING_THEMES[name] then
+			themes[name] = true
+		end
+	end
+	rec = { list = list, themes = themes }
+	hello_cache[list] = rec
+	return rec
+end
+
+-- After xr_meet.init_meet: remember which fields hold a weapon check from the default meet, and the
+-- NPC's own greeting condlist.
 local function record_meet(ini, section, st)
 	local own_section = section and section ~= "nil" and ini and ini.section_exist and ini:section_exist(section)
+	local hello = st.close_snd_hello
+	hello_of[st] = own_section and type(hello) == "table" and ini:line_exist(section, "close_snd_hello")
+		and hello_record(hello) or nil
+
 	local rec
 	for i = 1, #MEET_FIELDS do
 		local field = MEET_FIELDS[i]
@@ -201,16 +236,20 @@ local function record_meet(ini, section, st)
 	if rec then apply_meet(st, rec) end
 end
 
-local function init_meet_wrapped(npc, ini, section, st, ...)
-	local r1, r2 = orig_init_meet(npc, ini, section, st, ...)
+local function after_init_meet(ini, section, st, ...)
 	if type(st) == "table" then
 		if section == "no_meet" then
 			meet_records[st] = nil
+			hello_of[st] = nil
 		else
 			record_meet(ini, section, st)
 		end
 	end
-	return r1, r2
+	return ...
+end
+
+local function init_meet_wrapped(npc, ini, section, st, ...)
+	return after_init_meet(ini, section, st, orig_init_meet(npc, ini, section, st, ...))
 end
 
 local function install_meet_hook()
@@ -291,14 +330,28 @@ local function play_once(npc_id, sound, ...)
 	return r1, r2
 end
 
+-- true when sound is one of the lines the NPC's own meet section plays when you come close
+local function is_own_hello(npc_id, sound)
+	local s = npc_id and db.storage[npc_id]
+	local mst = s and s.meet
+	local rec = mst and hello_of[mst]
+	return rec ~= nil and rec.themes[sound] == true
+end
+
 local function set_sound_play_filtered(npc_id, sound, ...)
-	if sound then
+	if sound and npc_id ~= unfiltered_id then
 		if (MUTE_HELLO and HELLO_THEMES[sound]) or (MUTE_WARNINGS and WARNING_THEMES[sound]) then
 			dbg("muted walking-past sound %s (npc %s)", sound, tostring(npc_id))
 			return nil
 		end
-		if MUTE_HELLO and ONCE_THEMES[sound] then
-			return play_once(npc_id, sound, ...)
+		if MUTE_HELLO then
+			if ONCE_THEMES[sound] then
+				return play_once(npc_id, sound, ...)
+			end
+			if is_own_hello(npc_id, sound) then
+				dbg("muted walking-past sound %s (npc %s, own meet greeting)", sound, tostring(npc_id))
+				return nil
+			end
 		end
 	end
 	if DEBUG then
@@ -362,13 +415,22 @@ local function provided_theme(npc, npc_id)
 	return nil
 end
 
+-- Plays our dialog greeting through the whole xr_sound.set_sound_play wrapper chain, but past our own
+-- walking-past filter (an NPC's own greeting theme is muted there).
+local function play_unfiltered(npc_id, name)
+	unfiltered_id = npc_id
+	local ok, err = pcall(xr_sound.set_sound_play, npc_id, name)
+	unfiltered_id = nil
+	if not ok then error(err, 0) end
+end
+
 -- When PDA resets a different NPC, a replay can keep both the same slot and the same false playback flag.
 -- Observe the Lua theme's play result for this request while preserving the xr_sound wrapper chain.
 local function confirm_replay(npc_id, name, theme)
 	local class = sound_theme[theme.class_id]
 	local play = class and class.play
 	if type(play) ~= "function" or theme.play ~= play then
-		xr_sound.set_sound_play(npc_id, name)
+		play_unfiltered(npc_id, name)
 		return false
 	end
 
@@ -385,7 +447,7 @@ local function confirm_replay(npc_id, name, theme)
 	end
 
 	class.play = observe_play
-	local ok, err = pcall(xr_sound.set_sound_play, npc_id, name)
+	local ok, err = pcall(play_unfiltered, npc_id, name)
 	if class.play == observe_play then class.play = play end
 	if not ok then error(err, 0) end
 	return started
@@ -393,6 +455,16 @@ end
 
 local function start_greeting(npc_id, name, theme)
 	local sounds = xr_sound.sound_table
+	if sounds and not theme.play_always then
+		-- an NPC's own greeting theme has no play_always, and set_sound_play refuses it while the slot
+		-- holds his last line (PDA stopped that line but keeps the slot): free the slot the way
+		-- set_sound_play does for play_always themes
+		local cur = sounds[npc_id]
+		if cur ~= nil then
+			if cur.reset then cur:reset(npc_id) end
+			sounds[npc_id] = nil
+		end
+	end
 	local same_theme = sounds and rawequal(sounds[npc_id], theme)
 	local can_play = sound_theme.can_play_sound
 	local can_restart = same_theme and can_play and can_play[npc_id] ~= false
@@ -400,7 +472,7 @@ local function start_greeting(npc_id, name, theme)
 		return confirm_replay(npc_id, name, theme)
 	end
 
-	xr_sound.set_sound_play(npc_id, name)
+	play_unfiltered(npc_id, name)
 	return sounds and rawequal(sounds[npc_id], theme)
 		and (not same_theme or (can_restart and can_play[npc_id] == false))
 end
@@ -408,6 +480,40 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Dialog opens
 ---------------------------------------------------------------------------------------------------
+-- Hostage of a rescue task (axr_companions spawns him in a companion squad, so the companion check
+-- alone misses him when companions may greet). dialogs.rescue_hostage clears the entry.
+local function is_hostage(npc_id)
+	local tm = axr_task_manager
+	local hostages = tm and tm.hostages_by_id
+	return type(hostages) == "table" and hostages[npc_id] ~= nil
+end
+
+-- The NPC's own dialog greeting from his meet section's close_snd_hello. Returns the theme name, or
+-- nil (then: silent = true for a story NPC whose section picks no line, else use our generic theme).
+-- The condlist is evaluated like xr_meet does when you come close (its effects run, as there).
+local function own_greeting(actor, npc, npc_id, st)
+	local mst = st.meet
+	local rec = mst and hello_of[mst]
+	-- another script may have put a different condlist into the meet storage: not the section's own
+	if not (rec and rawequal(mst.close_snd_hello, rec.list)) then return nil end
+
+	local name = xr_logic.pick_section_from_condlist(actor, npc, rec.list)
+	if name == nil or name == "" or name == "nil" then
+		if get_object_story_id(npc_id) then
+			return nil, true
+		end
+		return nil
+	end
+	if not rec.themes[name] then return nil end   -- meet_hello or a weapon warning: generic greeting
+
+	local theme = sound_theme.theme[name]
+	if not (theme and theme.class_id == "npc_sound" and theme.npc and theme.npc[npc_id]) then
+		dbg("own greeting %s has no sounds for npc %s, using %s", name, npc_id, THEME)
+		return nil
+	end
+	return name
+end
+
 local function greet(npc_id)
 	local actor = db.actor
 	if not (actor and actor:alive()) then return end
@@ -418,6 +524,10 @@ local function greet(npc_id)
 
 	if npc:relation(actor) == game_object.enemy then
 		dbg("npc %s is hostile, no greeting", npc_id)
+		return
+	end
+	if is_hostage(npc_id) then
+		dbg("npc %s is a hostage, no greeting", npc_id)
 		return
 	end
 	if (not COMPANIONS) and npc:has_info("npcx_is_companion") then
@@ -441,17 +551,26 @@ local function greet(npc_id)
 	end
 
 	local themes = sound_theme and sound_theme.theme
-	local theme = themes and themes[THEME]
-	if not theme then
-		if not theme_error_logged then
-			theme_error_logged = true
-			printf("%s sound theme [%s] is not loaded (configs\\misc\\sound\\script_sound_dlg_greet.ltx missing?)", TAG, THEME)
-		end
-		return
-	end
+	if not themes then return end
 	-- another mod may give this NPC a different greeting line (e.g. Monolith Voice Greetings)
 	local play_theme = provided_theme(npc, npc_id)
 	if not play_theme then
+		local silent
+		play_theme, silent = own_greeting(actor, npc, npc_id, st)
+		if silent then
+			dbg("npc %s (%s): his meet section picks no greeting, no greeting", npc_id, npc:name())
+			return
+		end
+	end
+	if not play_theme then
+		local theme = themes[THEME]
+		if not theme then
+			if not theme_error_logged then
+				theme_error_logged = true
+				printf("%s sound theme [%s] is not loaded (configs\\misc\\sound\\script_sound_dlg_greet.ltx missing?)", TAG, THEME)
+			end
+			return
+		end
 		-- the theme only knows NPCs whose community and voice set have meet_hello files (no traders etc.)
 		if not (theme.npc and theme.npc[npc_id]) then
 			dbg("npc %s (%s) has no greeting voice set", npc_id, npc:section())

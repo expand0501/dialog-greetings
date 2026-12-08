@@ -1,10 +1,12 @@
-Dialog Greetings 1.0.8 by Expand
+Dialog Greetings 1.0.9 by Expand
 Stalkers greet you when you start talking to them - not every time you walk past.
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
 WHAT IT DOES
 - When you open a dialog with a stalker, he says one of his own greeting lines
   ("Hello", "Hi there"...), in his own voice and with subtitles, like the vanilla greeting.
+  Story characters with their own greeting (Sakharov, traders, technicians, barmen) say
+  that one.
 - Optional (on by default): stalkers no longer say hello every time you come within
   3 m of them while you just walk past.
 - Optional (on by default): stalkers also skip the "put your weapon away" / "stop"
@@ -13,8 +15,8 @@ WHAT IT DOES
   don't aim at you or stop you, as if your weapon were lowered. Story characters with
   their own rules (base checkpoints, guards) still react.
 
-Hostile and wounded stalkers stay silent. Traders and other characters without
-greeting voice lines stay silent too. Companions don't greet by default (MCM).
+Hostile and wounded stalkers and hostages waiting for rescue stay silent. Characters
+without greeting voice lines stay silent too. Companions don't greet by default (MCM).
 The same stalker doesn't greet you again for 60 seconds (MCM), so reopening a
 dialog, for example after trading, doesn't repeat the greeting.
 
@@ -44,9 +46,10 @@ COMPATIBILITY
   vanilla greeting voice files, so voice packs that replace those files are used too.
 - Walking-past muting filters the vanilla greeting sound (meet_hello) and, if enabled, the
   weapon warnings (meet_hide_weapon, meet_stop) wherever they are played.
-  It also mutes three Rostok guards (Zhorik on the stairs to the bar, Garik at the bar door,
-  the Duty guard on the hangar catwalk), whose line played every time you passed them.
-  The Rostok informant keeps his line, but says it only once per visit.
+  It also mutes the walking-past lines of story characters with their own greeting
+  (Sakharov, the Rostok Duty technician, Zhorik and Garik at the bar...) and of the Duty
+  guard on the Rostok hangar catwalk. The Rostok informant keeps his line, but says it only
+  once per visit.
 
 FOR MOD AUTHORS
 - dlg_greet.add_greeting_provider(fn): fn(npc, npc_id) returns the name of a sound theme
@@ -59,6 +62,10 @@ No per-frame work: one check when a dialog opens and one table lookup when a sta
 starts a voice line.
 
 VERSION HISTORY
+1.0.9 - Story characters (Sakharov, the Rostok Duty technician, traders, barmen...) greet
+        with their own line and voice instead of a generic stalker voice.
+        With "No greeting when walking past" on, they no longer greet you when you pass.
+        Hostages waiting for rescue don't greet.
 1.0.8 - The cooldown counts a greeting restart even if the PDA reset another NPC.
         The weapon-reaction option respects changes to an NPC's meet scheme.
         Ordinary conversation prompts stay audible with weapon warnings muted.
