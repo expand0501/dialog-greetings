@@ -56,6 +56,7 @@ In `mod.json`, both readme titles + history, script header, both MCM text files 
   Expand's 2026-11-15 objections to an init_meet hook, now resolved: dependency accepted in 1.0.4; live toggle works
   (checked at play time); story-state lines play on dialog open instead of being lost.
   Vanilla Anomaly configs (unpacked): `reference\anomaly-1.5.3\configs`.
+  1.0.9: Expand confirmed it in game on 2026-12-08 ("everything works"); published as stable v1.0.9.
   Zhorik stands on the stairs to the bar (not the hangar catwalk). 1.0.2: the hangar catwalk guard is the Duty
   zoneguard (`bar_dolg_general_zoneguard_stalker`, name `GENERATE_NAME_senior_sergeant`, e.g. "Старшина Колмаков",
   has a dialog): `on_actor_in_zone = bar_angar_warn_zone | %=play_sound(bar_dolg_hangar_bridge_hello)%`, and
