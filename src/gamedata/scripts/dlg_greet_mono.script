@@ -1,0 +1,131 @@
+-- Dialog Greetings 1.1.0 by Expand
+-- Monolith greetings: every Monolith greeting file is silent (vanilla monolith_3 and Dux's monolith_1 /
+-- monolith_2 are a 0.2 s placeholder), so Monolith stalkers borrow the greeting lines of other factions.
+--
+--  * Which NPCs: those with the exact monolith_1, monolith_2 or monolith_3 sound prefix.
+--    Voice _3 borrows masked _3 lines; voices _1 and _2 borrow clear _1 lines.
+--  * Which faction: one of the factions enabled in MCM, picked from the NPC id, so the same stalker always
+--    uses the same voice (until the faction list is changed).
+--  * Our themes (configs\misc\sound\script_sound_dlg_greet_mono.ltx) name no real community, so no NPC loads
+--    them at spawn. We add one theme to one NPC when he first needs it (sound_theme's own init_npc) and forget
+--    it when he goes offline, because the engine object and its sounds are gone then.
+--  * With the standalone Monolith Voice Greetings still installed we do nothing: that mod handles them.
+--  * Settings and callbacks come from dlg_greet.script.
+
+local TAG = "[DialogGreetings]"
+
+local MASK_BY_PREFIX = {
+	["characters_voice\\human\\monolith_1\\"] = "1",
+	["characters_voice\\human\\monolith_2\\"] = "1",
+	["characters_voice\\human\\monolith_3\\"] = "3",
+}
+
+-- factions that can lend their greeting lines: voice set prefix (all have _1 and _3 in vanilla),
+-- MCM key "mono_<name>"
+FACTIONS = { "greh", "military", "stalker", "csky", "dolg", "freedom", "bandit", "ecolog" }
+
+-- theme names, built once: THEMES[faction][mask][dialog] (mask "1"/"3", dialog true/false)
+local THEMES = {}
+local ALL_THEMES = {}
+for i = 1, #FACTIONS do
+	local f = FACTIONS[i]
+	THEMES[f] = {}
+	for _, m in ipairs({ "1", "3" }) do
+		local walk = "dlg_greet_mono_" .. f .. "_" .. m
+		local dlg = walk .. "_dlg"
+		THEMES[f][m] = { [false] = walk, [true] = dlg }
+		ALL_THEMES[#ALL_THEMES+1] = walk
+		ALL_THEMES[#ALL_THEMES+1] = dlg
+	end
+end
+
+local pool = {}              -- enabled faction names; empty = Monolith greetings off
+local loaded = {}            -- npc id -> { [theme name] = true } themes added to this NPC while online
+local missing_logged = {}    -- theme name -> true once "not loaded" was logged
+local dbg = function() end
+
+-- factions: list of enabled names from FACTIONS (empty = off); debug_fn: dlg_greet's debug logger
+function configure(factions, debug_fn)
+	pool = factions
+	dbg = debug_fn
+end
+
+-- Adds the theme's sounds to npc if not done since he came online. Returns true when he can play it.
+local function ensure_loaded(npc, npc_id, name)
+	local have = loaded[npc_id]
+	if have and have[name] then return true end
+	local themes = sound_theme and sound_theme.theme
+	local theme = themes and themes[name]
+	if not (theme and theme.init_npc) then
+		if not missing_logged[name] then
+			missing_logged[name] = true
+			printf("%s sound theme [%s] is not loaded (configs\\misc\\sound\\script_sound_dlg_greet_mono.ltx missing?)", TAG, name)
+		end
+		return false
+	end
+	-- init_npc (npc_prefix = false) sets the NPC's sound prefix to "characters_voice\" and returns
+	-- without restoring it when the files are missing, which would break all his other voice lines
+	local prefix = npc:sound_prefix()
+	theme:init_npc(npc)
+	if prefix and npc:sound_prefix() ~= prefix then
+		npc:sound_prefix(prefix)
+	end
+	if not (theme.npc and theme.npc[npc_id]) then
+		-- the voice files of that faction are missing (removed by another mod?)
+		dbg("no voice files for [%s] (npc %s)", name, npc_id)
+		return false
+	end
+	if not have then
+		have = {}
+		loaded[npc_id] = have
+	end
+	have[name] = true
+	return true
+end
+
+-- Theme npc should play instead of his own (silent) greeting, or nil to leave him alone.
+-- dialog: true for the dialog greeting, false for walking past.
+function borrowed_theme(npc, npc_id, dialog)
+	local n = #pool
+	if n == 0 or mvg_greet or not (npc and npc_id) then return nil end
+	local mask = MASK_BY_PREFIX[npc:sound_prefix()]
+	if not mask then return nil end
+	local faction = pool[npc_id % n + 1]
+	local name = THEMES[faction][mask][dialog]
+	if not ensure_loaded(npc, npc_id, name) then return nil end
+	return name
+end
+
+-- Forgets the themes added to an NPC that goes offline (his engine sounds are gone with the object).
+function unload(npc_id)
+	local have = loaded[npc_id]
+	if not have then return end
+	loaded[npc_id] = nil
+	local themes = sound_theme and sound_theme.theme
+	if not themes then return end
+	for name in pairs(have) do
+		local theme = themes[name]
+		if theme then
+			if theme.npc then theme.npc[npc_id] = nil end
+			if theme.sound_path then theme.sound_path[npc_id] = nil end
+		end
+	end
+end
+
+function unload_all()
+	for npc_id in pairs(loaded) do
+		unload(npc_id)
+	end
+	-- also entries left from before a save load (scripts are not reloaded)
+	local themes = sound_theme and sound_theme.theme
+	if themes then
+		for i = 1, #ALL_THEMES do
+			local theme = themes[ALL_THEMES[i]]
+			if theme then
+				theme.npc = {}
+				theme.sound_path = {}
+			end
+		end
+	end
+	loaded = {}
+end

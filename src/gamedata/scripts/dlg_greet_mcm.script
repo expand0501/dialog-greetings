@@ -17,6 +17,18 @@ function on_mcm_load()
 			{ id = "mute_warnings", type = "check", val = 1, def = true },
 			{ id = "no_weapon_reaction", type = "check", val = 1, def = false },
 
+			{ id = "hdr_mono", type = "title", text = "ui_mcm_dlg_greet_hdr_mono", align = "l", clr = {255, 200, 200, 200} },
+			{ id = "mono_note", type = "desc", text = "ui_mcm_dlg_greet_mono_note" },
+			{ id = "mono", type = "check", val = 1, def = true },
+			{ id = "mono_greh", type = "check", val = 1, def = true },
+			{ id = "mono_military", type = "check", val = 1, def = true },
+			{ id = "mono_stalker", type = "check", val = 1, def = false },
+			{ id = "mono_csky", type = "check", val = 1, def = false },
+			{ id = "mono_dolg", type = "check", val = 1, def = false },
+			{ id = "mono_freedom", type = "check", val = 1, def = false },
+			{ id = "mono_bandit", type = "check", val = 1, def = false },
+			{ id = "mono_ecolog", type = "check", val = 1, def = false },
+
 			{ id = "hdr_misc", type = "title", text = "ui_mcm_dlg_greet_hdr_misc", align = "l", clr = {255, 200, 200, 200} },
 			{ id = "debug", type = "check", val = 1, def = false },
 		}

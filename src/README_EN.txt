@@ -1,4 +1,4 @@
-Dialog Greetings 1.0.9 by Expand
+Dialog Greetings 1.1.0 by Expand
 Stalkers greet you when you start talking to them - not every time you walk past.
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
@@ -14,6 +14,12 @@ WHAT IT DOES
 - Optional (off by default): stalkers don't react to your raised weapon at all - they
   don't aim at you or stop you, as if your weapon were lowered. Story characters with
   their own rules (base checkpoints, guards) still react.
+
+- Monolith (on by default): their own greeting files are silent, so Monolith stalkers greet
+  you with the lines of other factions (Sin and Military by default, choose in MCM). Masked
+  Monolith speak through their mask. This replaces the separate mod "Monolith Voice
+  Greetings": disable it (while it is enabled, it keeps handling Monolith). Its MCM
+  settings don't carry over.
 
 Hostile and wounded stalkers and hostages waiting for rescue stay silent. Characters
 without greeting voice lines stay silent too. Companions don't greet by default (MCM).
@@ -38,12 +44,18 @@ MCM -> "Dialog Greetings" (all settings apply at once, no restart)
     No greeting when walking past               - on
     No weapon warnings when walking past        - on
     No reaction to a raised weapon              - off
+  Monolith greetings:
+    Monolith stalkers greet too                 - on
+    Lines of Sin, Military                      - on
+    Lines of Loners, Clear Sky, Duty, Freedom,
+      Bandits, Ecologists                       - off
   Other:
     Debug log                                   - off
 
 COMPATIBILITY
-- Doesn't replace any game script. Adds one sound section (dlg_greet_hello) that uses the
-  vanilla greeting voice files, so voice packs that replace those files are used too.
+- Doesn't replace any game script. Adds its own sound sections (dlg_greet_hello,
+  dlg_greet_mono_*) that use the vanilla greeting voice files, so voice packs that replace
+  those files are used too.
 - Walking-past muting filters the vanilla greeting sound (meet_hello) and, if enabled, the
   weapon warnings (meet_hide_weapon, meet_stop) wherever they are played.
   It also mutes the walking-past lines of story characters with their own greeting
@@ -62,6 +74,8 @@ No per-frame work: one check when a dialog opens and one table lookup when a sta
 starts a voice line.
 
 VERSION HISTORY
+1.1.0 - Monolith Voice Greetings is now part of this mod: Monolith stalkers greet you with
+        other factions' lines. Disable the separate mod.
 1.0.9 - Story characters (Sakharov, the Rostok Duty technician, traders, barmen...) greet
         with their own line and voice instead of a generic stalker voice.
         With "No greeting when walking past" on, they no longer greet you when you pass.

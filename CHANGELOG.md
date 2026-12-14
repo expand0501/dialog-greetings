@@ -1,5 +1,9 @@
 # Changelog - Dialog Greetings by Expand
 
+- 1.1.0: Monolith Voice Greetings merged in (new `dlg_greet_mono.script`, themes `dlg_greet_mono_*`, MCM section
+  "Monolith greetings", defaults as before: Sin and Military). Walking past follows "No greeting when walking past";
+  in the dialog an NPC's own meet greeting comes first, then the borrowed line. With the standalone mod still
+  enabled, the built-in part stays off. Its MCM values are not read.
 - 1.0.9: story NPCs greet in their own voice. When the NPC's own meet section sets `close_snd_hello`
   (Sakharov `yan_stalker_sakharov_greeting`, Rostok Duty technician `bar_mech_meet`, traders, techs, barmen),
   the dialog greeting is the line that condlist picks instead of `dlg_greet_hello`, whose voice set comes from the

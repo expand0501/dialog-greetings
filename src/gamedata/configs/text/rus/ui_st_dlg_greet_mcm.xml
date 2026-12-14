@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- Dialog Greetings 1.0.9 by Expand -->
+<!-- Dialog Greetings 1.1.0 by Expand -->
 <string_table>
 	<string id="ui_mcm_menu_dlg_greet">
 		<text>Приветствия в диалоге</text>
@@ -59,6 +59,67 @@
 	</string>
 	<string id="ui_mcm_dlg_greet_no_weapon_reaction_desc">
 		<text>Сталкеры больше не целятся в вас, не останавливают вас и не прерывают анимацию разговора, когда вы подходите к ним с оружием в руках: они ведут себя так, будто оружие опущено. Сюжетные персонажи со своими правилами (блокпосты баз, охрана) по-прежнему реагируют. Применяется сразу к сталкерам рядом.</text>
+	</string>
+
+	<string id="ui_mcm_dlg_greet_hdr_mono">
+		<text>Приветствия «Монолита»</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_note">
+		<text>У «Монолита» нет озвученных приветствий, поэтому монолитовцы берут фразы включённых ниже группировок. Каждый всегда говорит голосом одной из них, в маске — через маску. Действуют настройки «При открытии диалога» и «Когда вы проходите мимо».</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono">
+		<text>Монолитовцы здороваются</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_desc">
+		<text>Дружественные монолитовцы здороваются фразами других группировок. Выключено или не выбрана ни одна группировка: они молчат, как в оригинале.</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_greh">
+		<text>Фразы: Грех</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_greh_desc">
+		<text>Монолитовцы могут здороваться фразами группировки «Грех».</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_military">
+		<text>Фразы: Военные</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_military_desc">
+		<text>Монолитовцы могут здороваться фразами группировки «Военные».</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_stalker">
+		<text>Фразы: Одиночки</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_stalker_desc">
+		<text>Монолитовцы могут здороваться фразами группировки «Одиночки».</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_csky">
+		<text>Фразы: Чистое небо</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_csky_desc">
+		<text>Монолитовцы могут здороваться фразами группировки «Чистое небо».</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_dolg">
+		<text>Фразы: Долг</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_dolg_desc">
+		<text>Монолитовцы могут здороваться фразами группировки «Долг».</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_freedom">
+		<text>Фразы: Свобода</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_freedom_desc">
+		<text>Монолитовцы могут здороваться фразами группировки «Свобода».</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_bandit">
+		<text>Фразы: Бандиты</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_bandit_desc">
+		<text>Монолитовцы могут здороваться фразами группировки «Бандиты».</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_ecolog">
+		<text>Фразы: Учёные</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_mono_ecolog_desc">
+		<text>Монолитовцы могут здороваться фразами группировки «Учёные».</text>
 	</string>
 
 	<string id="ui_mcm_dlg_greet_hdr_misc">

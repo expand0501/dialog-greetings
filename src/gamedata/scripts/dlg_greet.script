@@ -1,4 +1,4 @@
--- Dialog Greetings 1.0.9 by Expand
+-- Dialog Greetings 1.1.0 by Expand
 -- Stalkers say their greeting line when you open a dialog with them, and (MCM) no longer greet you
 -- when you just walk past them.
 --
@@ -20,6 +20,8 @@
 --    meet_stop (MCM mute_warnings). A walking-past line played by a logic effect %=play_sound(theme)%
 --    is listed by theme name in HELLO_THEMES. Lines in ONCE_THEMES play only once per level visit
 --    (e.g. the Rostok informant), then they are muted until the next load.
+--  * Monolith: their own greeting files are silent, so they borrow other factions' lines, both in the
+--    dialog and walking past (dlg_greet_mono.script).
 --  * No per-frame work: one callback when a dialog opens, one table lookup per NPC sound request.
 --  * Nothing is saved. The theme state is saved by xr_sound by section name, so removing the mod is safe.
 
@@ -55,6 +57,15 @@ local DEFAULTS = {
 	mute_hello    = true,   -- no greeting when you walk past
 	mute_warnings = true,   -- no weapon warnings when you walk past
 	no_weapon_reaction = false, -- stalkers don't raise their gun / stop you when your weapon is drawn
+	mono          = true,   -- Monolith greet with other factions' lines
+	mono_greh     = true,   -- Sin
+	mono_military = true,
+	mono_stalker  = false,  -- Loners
+	mono_csky     = false,  -- Clear Sky
+	mono_dolg     = false,  -- Duty
+	mono_freedom  = false,
+	mono_bandit   = false,
+	mono_ecolog   = false,  -- Ecologists
 	debug         = false,
 }
 
@@ -106,6 +117,15 @@ local function load_settings()
 	MUTE_WARNINGS = mcm("mute_warnings") and true or false
 	NO_WEAPON_REACTION = mcm("no_weapon_reaction") and true or false
 	DEBUG         = mcm("debug") and true or false
+
+	local pool = {}
+	if mcm("mono") then
+		local factions = dlg_greet_mono.FACTIONS
+		for i = 1, #factions do
+			if mcm("mono_" .. factions[i]) then pool[#pool+1] = factions[i] end
+		end
+	end
+	dlg_greet_mono.configure(pool, dbg)
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -354,6 +374,12 @@ local function set_sound_play_filtered(npc_id, sound, ...)
 			end
 		end
 	end
+	-- walking-past greeting still wanted (not muted above): a Monolith borrows another faction's line
+	if sound == "meet_hello" then
+		local s = npc_id and db.storage[npc_id]
+		local npc = s and s.object
+		sound = npc and dlg_greet_mono.borrowed_theme(npc, npc_id, false) or sound
+	end
 	if DEBUG then
 		log_played(npc_id, sound)
 	end
@@ -552,7 +578,7 @@ local function greet(npc_id)
 
 	local themes = sound_theme and sound_theme.theme
 	if not themes then return end
-	-- another mod may give this NPC a different greeting line (e.g. Monolith Voice Greetings)
+	-- another mod may give this NPC a different greeting line
 	local play_theme = provided_theme(npc, npc_id)
 	if not play_theme then
 		local silent
@@ -561,6 +587,9 @@ local function greet(npc_id)
 			dbg("npc %s (%s): his meet section picks no greeting, no greeting", npc_id, npc:name())
 			return
 		end
+	end
+	if not play_theme then
+		play_theme = dlg_greet_mono.borrowed_theme(npc, npc_id, true)
 	end
 	if not play_theme then
 		local theme = themes[THEME]
@@ -633,6 +662,12 @@ end
 local function reset_state()
 	last_greet = {}
 	once_played = {}
+	dlg_greet_mono.unload_all()
+end
+
+local function on_npc_net_destroy(npc)
+	local id = npc and npc:id()
+	if id then dlg_greet_mono.unload(id) end
 end
 
 local function on_first_update()
@@ -648,4 +683,5 @@ function on_game_start()
 	RegisterScriptCallback("actor_on_first_update", on_first_update)
 	RegisterScriptCallback("actor_on_net_destroy", reset_state)
 	RegisterScriptCallback("on_option_change", on_option_change)
+	RegisterScriptCallback("npc_on_net_destroy", on_npc_net_destroy)
 end

@@ -6,6 +6,10 @@ Shipped readmes: `src/README_EN.txt`, `src/README_RU.txt` (cp1251).
 
 ## Files
 - `src/gamedata/scripts/dlg_greet.script`: all logic (log tag `[DialogGreetings]`).
+- `src/gamedata/scripts/dlg_greet_mono.script` + `configs/misc/sound/script_sound_dlg_greet_mono.ltx`: Monolith
+  greetings (1.1.0, merged from `mods\monolith-voice-greetings`, whose `CLAUDE.md` holds the voice-file facts; that
+  mod is obsolete, its GitHub repo unchanged). Faction = `pool[npc_id % #pool + 1]`; `_3` voice -> masked lines.
+  Inactive while `mvg_greet` is loaded. Defaults on: master, Sin, Military (Expand's yes 2026-12-14).
 - `src/gamedata/scripts/dlg_greet_mcm.script`: MCM menu (id `dlg_greet`, single page). Defaults must match
   `DEFAULTS` in the main script.
 - `src/gamedata/configs/misc/sound/script_sound_dlg_greet.ltx`: sound theme `[dlg_greet_hello]`, auto-included by
@@ -21,6 +25,7 @@ In `mod.json`, both readme titles + history, script header, both MCM text files 
 - Voiced Actor mods (actor voice) don't hook the dialog opening.
 
 ## Open items
+- 1.1.0 (2026-12-14): Monolith merge built, not yet tested in game, not released.
 - 1.0.0 released 2026-11-14 after Expand tested it in game (1.0.0 = version label only; 0.1.1: weapon warnings muted by default). Test list used: greeting on dialog open (normal stalker, Duty/Freedom base NPCs, a story NPC),
   subtitles, no greeting from traders/hostile/wounded/companions, cooldown after trade, chance 0, walking past is
   silent with mute on and vanilla with mute off, weapon warning muting, MCM live changes, debug lines in the log.

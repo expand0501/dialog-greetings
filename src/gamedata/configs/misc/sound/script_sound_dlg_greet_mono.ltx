@@ -1,0 +1,328 @@
+; Dialog Greetings by Expand
+; Greeting lines of other factions for Monolith stalkers (whose own greeting files are silent).
+; Played by dlg_greet_mono.script. avail_communities names no real community, so no NPC gets these
+; sounds at spawn: the script adds them to one Monolith stalker only when he greets you.
+; dlg_greet_mono_<voice>_<1|3>     = walking past (same settings as vanilla [meet_hello])
+; dlg_greet_mono_<voice>_<1|3>_dlg = dialog opens (same settings as [dlg_greet_hello])
+; _1 = voice without a mask, _3 = the same lines through a gas mask (vanilla convention).
+; Included automatically by misc\sound\script_sound.ltx (#include "script_sound_*.ltx").
+
+; Sin, no mask
+[dlg_greet_mono_greh_1]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\greh_1\states\meet\meet_hello_
+shuffle = rnd
+idle = 7,10,100
+
+[dlg_greet_mono_greh_1_dlg]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\greh_1\states\meet\meet_hello_
+shuffle = rnd
+idle = 0,0,100
+play_always = true
+
+; Sin, mask
+[dlg_greet_mono_greh_3]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\greh_3\states\meet\meet_hello_
+shuffle = rnd
+idle = 7,10,100
+
+[dlg_greet_mono_greh_3_dlg]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\greh_3\states\meet\meet_hello_
+shuffle = rnd
+idle = 0,0,100
+play_always = true
+
+; Military, no mask
+[dlg_greet_mono_military_1]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\military_1\states\meet\meet_hello_
+shuffle = rnd
+idle = 7,10,100
+
+[dlg_greet_mono_military_1_dlg]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\military_1\states\meet\meet_hello_
+shuffle = rnd
+idle = 0,0,100
+play_always = true
+
+; Military, mask
+[dlg_greet_mono_military_3]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\military_3\states\meet\meet_hello_
+shuffle = rnd
+idle = 7,10,100
+
+[dlg_greet_mono_military_3_dlg]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\military_3\states\meet\meet_hello_
+shuffle = rnd
+idle = 0,0,100
+play_always = true
+
+; Loners, no mask
+[dlg_greet_mono_stalker_1]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\stalker_1\states\meet\meet_hello_
+shuffle = rnd
+idle = 7,10,100
+
+[dlg_greet_mono_stalker_1_dlg]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\stalker_1\states\meet\meet_hello_
+shuffle = rnd
+idle = 0,0,100
+play_always = true
+
+; Loners, mask
+[dlg_greet_mono_stalker_3]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\stalker_3\states\meet\meet_hello_
+shuffle = rnd
+idle = 7,10,100
+
+[dlg_greet_mono_stalker_3_dlg]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\stalker_3\states\meet\meet_hello_
+shuffle = rnd
+idle = 0,0,100
+play_always = true
+
+; Clear Sky, no mask
+[dlg_greet_mono_csky_1]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\csky_1\states\meet\meet_hello_
+shuffle = rnd
+idle = 7,10,100
+
+[dlg_greet_mono_csky_1_dlg]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\csky_1\states\meet\meet_hello_
+shuffle = rnd
+idle = 0,0,100
+play_always = true
+
+; Clear Sky, mask
+[dlg_greet_mono_csky_3]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\csky_3\states\meet\meet_hello_
+shuffle = rnd
+idle = 7,10,100
+
+[dlg_greet_mono_csky_3_dlg]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\csky_3\states\meet\meet_hello_
+shuffle = rnd
+idle = 0,0,100
+play_always = true
+
+; Duty, no mask
+[dlg_greet_mono_dolg_1]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\dolg_1\states\meet\meet_hello_
+shuffle = rnd
+idle = 7,10,100
+
+[dlg_greet_mono_dolg_1_dlg]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\dolg_1\states\meet\meet_hello_
+shuffle = rnd
+idle = 0,0,100
+play_always = true
+
+; Duty, mask
+[dlg_greet_mono_dolg_3]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\dolg_3\states\meet\meet_hello_
+shuffle = rnd
+idle = 7,10,100
+
+[dlg_greet_mono_dolg_3_dlg]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\dolg_3\states\meet\meet_hello_
+shuffle = rnd
+idle = 0,0,100
+play_always = true
+
+; Freedom, no mask
+[dlg_greet_mono_freedom_1]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\freedom_1\states\meet\meet_hello_
+shuffle = rnd
+idle = 7,10,100
+
+[dlg_greet_mono_freedom_1_dlg]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\freedom_1\states\meet\meet_hello_
+shuffle = rnd
+idle = 0,0,100
+play_always = true
+
+; Freedom, mask
+[dlg_greet_mono_freedom_3]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\freedom_3\states\meet\meet_hello_
+shuffle = rnd
+idle = 7,10,100
+
+[dlg_greet_mono_freedom_3_dlg]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\freedom_3\states\meet\meet_hello_
+shuffle = rnd
+idle = 0,0,100
+play_always = true
+
+; Bandits, no mask
+[dlg_greet_mono_bandit_1]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\bandit_1\states\meet\meet_hello_
+shuffle = rnd
+idle = 7,10,100
+
+[dlg_greet_mono_bandit_1_dlg]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\bandit_1\states\meet\meet_hello_
+shuffle = rnd
+idle = 0,0,100
+play_always = true
+
+; Bandits, mask
+[dlg_greet_mono_bandit_3]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\bandit_3\states\meet\meet_hello_
+shuffle = rnd
+idle = 7,10,100
+
+[dlg_greet_mono_bandit_3_dlg]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\bandit_3\states\meet\meet_hello_
+shuffle = rnd
+idle = 0,0,100
+play_always = true
+
+; Ecologists, no mask
+[dlg_greet_mono_ecolog_1]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\ecolog_1\states\meet\meet_hello_
+shuffle = rnd
+idle = 7,10,100
+
+[dlg_greet_mono_ecolog_1_dlg]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\ecolog_1\states\meet\meet_hello_
+shuffle = rnd
+idle = 0,0,100
+play_always = true
+
+; Ecologists, mask
+[dlg_greet_mono_ecolog_3]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\ecolog_3\states\meet\meet_hello_
+shuffle = rnd
+idle = 7,10,100
+
+[dlg_greet_mono_ecolog_3_dlg]
+type = npc
+dont_save = true
+avail_communities = dlg_greet_on_demand
+npc_prefix = false
+path = human\ecolog_3\states\meet\meet_hello_
+shuffle = rnd
+idle = 0,0,100
+play_always = true
