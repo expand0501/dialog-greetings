@@ -25,7 +25,7 @@ In `mod.json`, both readme titles + history, script header, both MCM text files 
 - Voiced Actor mods (actor voice) don't hook the dialog opening.
 
 ## Open items
-- 1.1.0 (2026-12-14): Monolith merge built, not yet tested in game, not released.
+- 1.1.0 (2026-12-14): Monolith merge released on Expand's request without an in-game test (static checks only).
 - 1.0.0 released 2026-11-14 after Expand tested it in game (1.0.0 = version label only; 0.1.1: weapon warnings muted by default). Test list used: greeting on dialog open (normal stalker, Duty/Freedom base NPCs, a story NPC),
   subtitles, no greeting from traders/hostile/wounded/companions, cooldown after trade, chance 0, walking past is
   silent with mute on and vanilla with mute off, weapon warning muting, MCM live changes, debug lines in the log.
