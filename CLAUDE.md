@@ -7,7 +7,7 @@ Shipped readmes: `src/README_EN.txt`, `src/README_RU.txt` (cp1251).
 ## Files
 - `src/gamedata/scripts/dlg_greet.script`: all logic (log tag `[DialogGreetings]`).
 - `src/gamedata/scripts/dlg_greet_mono.script` + `configs/misc/sound/script_sound_dlg_greet_mono.ltx`: Monolith
-  greetings (1.1.0, merged from `mods\monolith-voice-greetings`, whose `CLAUDE.md` holds the voice-file facts; that
+  greetings (1.1.0, merged from `D:\Claude Mods\_retired-mods\monolith-voice-greetings`, whose `CLAUDE.md` holds the voice-file facts; that
   mod is obsolete, its GitHub repo unchanged). Faction = `pool[npc_id % #pool + 1]`; `_3` voice -> masked lines.
   Inactive while `mvg_greet` is loaded. Defaults on: master, Sin, Military (Expand's yes 2026-12-14).
 - `src/gamedata/scripts/dlg_greet_mcm.script`: MCM menu (id `dlg_greet`, single page). Defaults must match
