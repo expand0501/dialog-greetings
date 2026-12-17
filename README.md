@@ -1,5 +1,7 @@
 # Dialog Greetings
 
+Includes NPC Talk Stop: walking stalkers stop and face you while you talk to them. Remove the separate mod if you have it. Details are in the shipped readme.
+
 A mod for **S.T.A.L.K.E.R. Anomaly G.A.M.M.A.** by Expand.
 
 **[Download the latest version](https://github.com/expand0501/dialog-greetings/releases)** · [Русский](#русский)

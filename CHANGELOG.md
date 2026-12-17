@@ -1,5 +1,7 @@
 # Changelog - Dialog Greetings by Expand
 
+- 1.2.0: NPC Talk Stop 0.1.0 merged in (`nts_talk_stop.script`): walking stalkers stop and face you during a dialogue. Remove the separate mod.
+
 - 1.1.0: Monolith Voice Greetings merged in (new `dlg_greet_mono.script`, themes `dlg_greet_mono_*`, MCM section
   "Monolith greetings", defaults as before: Sin and Military). Walking past follows "No greeting when walking past";
   in the dialog an NPC's own meet greeting comes first, then the borrowed line. With the standalone mod still

@@ -1,0 +1,150 @@
+-- NPC Talk Stop, part of Dialog Greetings 1.2.0 by Expand
+-- Generic stalker scheme: an NPC who is walking when a dialogue with the player starts (or starts walking during it)
+-- stands still and faces the player until the dialogue ends, then goes back to what he was doing.
+-- Same planner pattern as vanilla xr_meet: our evaluator blocks the alife planner, the state_mgr end action and every
+-- logic scheme action (walker, patrol, camper, companion, ...) through npc_add_precondition.
+
+local world_property = world_property
+
+local TAG = "[NTS]"
+local STYPE_STALKER = 0 -- modules.stype_stalker; the modules namespace may not be loaded at file scope
+local SCHEME = "nts_talk_stop"
+
+-- Planner ids (fixed). Checked against the installed build on 2026-12-09: nothing else uses 199401.
+local EVAID = 199401
+local ACTID = 199401
+evaid = EVAID
+actid = ACTID
+
+local HOLD_STATE = "guard" -- fixed: state_lib state with movement = stand, faces look_object
+
+local function log_error(fmt, ...)
+    printf("%s ! " .. fmt, TAG, ...)
+end
+
+----------------------------------------------------------------------------------------------------------------------
+-- Evaluator: true while the NPC talks to the player and we took him over.
+-- Takes over only an NPC that is moving (a standing or sitting NPC is left to vanilla); once taken over, it holds
+-- until the dialogue ends, so standing still does not hand him back to his walk.
+----------------------------------------------------------------------------------------------------------------------
+class "eva_nts_talk" (property_evaluator)
+function eva_nts_talk:__init(name, storage) super(nil, name)
+    self.st = storage
+end
+
+function eva_nts_talk:evaluate()
+    local npc = self.object
+    local st = self.st
+    if not npc:is_talking() then
+        st.active = false
+        return false
+    end
+    if st.active then
+        return true
+    end
+    if npc:movement_type() == move.stand or npc:in_smart_cover() then
+        return false
+    end
+    st.active = true
+    return true
+end
+
+----------------------------------------------------------------------------------------------------------------------
+-- Action: stop and face the player. State is set once; other mods (RUDE poses) may set their own afterwards.
+----------------------------------------------------------------------------------------------------------------------
+class "act_nts_talk" (action_base)
+function act_nts_talk:__init(name, storage) super(nil, name)
+    self.st = storage
+end
+
+function act_nts_talk:initialize()
+    action_base.initialize(self)
+    local npc = self.object
+    npc:set_desired_position()
+    npc:set_desired_direction()
+    local actor = db.actor
+    state_mgr.set_state(npc, HOLD_STATE, nil, nil, actor and { look_object = actor } or nil)
+end
+
+function act_nts_talk:execute()
+    action_base.execute(self)
+end
+
+function act_nts_talk:finalize()
+    action_base.finalize(self)
+    self.st.active = false
+end
+
+----------------------------------------------------------------------------------------------------------------------
+-- Scheme interface (called by modules.enable_generic_schemes / xr_logic / modules.add_common_precondition)
+----------------------------------------------------------------------------------------------------------------------
+function setup_generic_scheme(npc, ini, scheme, section, stype, temp)
+    xr_logic.assign_storage_and_bind(npc, ini, SCHEME, section, temp)
+end
+
+function add_to_binder(npc, ini, scheme, section, storage, temp)
+    if not npc then return end
+    local manager = npc:motivation_action_manager()
+    if not manager then return end
+
+    -- The property must exist for every NPC: npc_add_precondition puts it on all of his scheme actions.
+    if (not npc:alive()) or character_community(npc) == "zombied" or npc:section() == "actor_visual_stalker" then
+        manager:add_evaluator(EVAID, property_evaluator_const(false))
+        temp.needs_configured = false
+        return
+    end
+
+    local evaluator = eva_nts_talk("eva_nts_talk", storage)
+    local action = act_nts_talk("act_nts_talk", storage)
+    manager:add_evaluator(EVAID, evaluator)
+
+    action:add_precondition(world_property(stalker_ids.property_alive, true))
+    action:add_precondition(world_property(stalker_ids.property_enemy, false))
+    action:add_precondition(world_property(stalker_ids.property_danger, false))
+    action:add_precondition(world_property(EVAID, true))
+    action:add_effect(world_property(EVAID, false))
+    manager:add_action(ACTID, action)
+    temp.action = action
+end
+
+function configure_actions(npc, ini, scheme, section, stype, temp)
+    if not npc then return end
+    local manager = npc:motivation_action_manager()
+    if not (manager and temp.action) then return end
+    local wp = world_property
+
+    -- Block the A-Life planner (squad travel, smart terrain jobs) and the state_mgr end action, as xr_meet does.
+    local action = manager:action(xr_actions_id.alife)
+    if action then action:add_precondition(wp(EVAID, false)) end
+    action = manager:action(xr_actions_id.state_mgr + 2)
+    if action then action:add_precondition(wp(EVAID, false)) end
+
+    -- Vanilla meet keeps priority: when it handles the NPC, ours stays out. Wounded and abuse also come first.
+    temp.action:add_precondition(wp(xr_evaluators_id.stohe_meet_base + 1, false))
+    temp.action:add_precondition(wp(xr_evaluators_id.sidor_wounded_base, false))
+    temp.action:add_precondition(wp(xr_evaluators_id.abuse_base, false))
+end
+
+function disable_generic_scheme(npc, scheme, stype)
+    local st = npc and db.storage[npc:id()]
+    st = st and st[SCHEME]
+    if st then
+        st.active = false
+    end
+end
+
+-- Called by modules.add_common_precondition for every logic scheme action (walker, patrol, camper, remark, ...).
+function npc_add_precondition(action)
+    if not action then return end
+    action:add_precondition(world_property(EVAID, false))
+end
+
+if LoadScheme then
+    LoadScheme(SCHEME, SCHEME, STYPE_STALKER)
+    local by_stype = _G.schemes_by_stype and _G.schemes_by_stype[STYPE_STALKER]
+    if not (by_stype and by_stype[SCHEME]) then
+        log_error("scheme did not register; NPCs will not stop while talking")
+    end
+else
+    log_error("LoadScheme missing; NPCs will not stop while talking")
+end
