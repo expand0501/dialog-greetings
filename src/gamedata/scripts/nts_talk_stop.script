@@ -1,4 +1,4 @@
--- NPC Talk Stop, part of Dialog Greetings 1.2.0 by Expand
+-- NPC Talk Stop, part of Dialog Greetings 1.2.1 by Expand
 -- Generic stalker scheme: an NPC who is walking when a dialogue with the player starts (or starts walking during it)
 -- stands still and faces the player until the dialogue ends, then goes back to what he was doing.
 -- Same planner pattern as vanilla xr_meet: our evaluator blocks the alife planner, the state_mgr end action and every

@@ -1,4 +1,4 @@
-Dialog Greetings 1.2.0 by Expand
+Dialog Greetings 1.2.1 by Expand
 Stalkers greet you when you start talking to them - not every time you walk past.
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
@@ -73,10 +73,11 @@ FOR MOD AUTHORS
 - dlg_greet.walk_hello_muted(): true when walking-past greetings are muted.
 
 PERFORMANCE
-No per-frame work: one check when a dialog opens and one table lookup when a stalker
-starts a voice line.
+One check when a dialog opens and one table lookup when a stalker starts a voice line. Stopping
+walking stalkers adds one "is he talking?" check to each stalker's AI planner update.
 
 VERSION HISTORY
+1.2.1 - Readme: corrected the performance note.
 1.2.0 - NPC Talk Stop is now part of this mod. Remove the separate mod.
 1.1.0 - Monolith Voice Greetings is now part of this mod: Monolith stalkers greet you with
         other factions' lines. Disable the separate mod.

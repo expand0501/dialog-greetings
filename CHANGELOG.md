@@ -1,5 +1,7 @@
 # Changelog - Dialog Greetings by Expand
 
+- 1.2.1: Readme performance note corrected (talk stop checks each stalker on planner updates). No code change.
+
 - 1.2.0: NPC Talk Stop 0.1.0 merged in (`nts_talk_stop.script`): walking stalkers stop and face you during a dialogue. Remove the separate mod.
 
 - 1.1.0: Monolith Voice Greetings merged in (new `dlg_greet_mono.script`, themes `dlg_greet_mono_*`, MCM section
