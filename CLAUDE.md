@@ -2,7 +2,7 @@
 
 ## Merged mod
 
-Also holds NPC Talk Stop since 1.2.0 (`nts_talk_stop.script`, log tag `[NTS]`, planner id 199401, no MCM). Its stop behaviour was never tested in game. Decisions and history of the merged mod: `docs/parts/npc-talk-stop/`.
+Also holds NPC Talk Stop since 1.2.0 (`nts_talk_stop.script`, log tag `[NTS]`, planner id 199401, no MCM). Expand has run the stop behaviour in game (told 2026-12-17). Decisions and history of the merged mod: `docs/parts/npc-talk-stop/`.
 
 Goal: stalkers say their greeting line when the player opens a dialog with them, and (MCM, on by default) no longer
 greet the player every time he walks past within 3 m. Standalone, no base GAMMA mod required, no replaced scripts.
