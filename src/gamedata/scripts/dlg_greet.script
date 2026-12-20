@@ -1,4 +1,4 @@
--- Dialog Greetings 1.2.1 by Expand
+-- Dialog Greetings 1.2.2 by Expand
 -- Stalkers say their greeting line when you open a dialog with them, and (MCM) no longer greet you
 -- when you just walk past them.
 --
@@ -56,7 +56,9 @@ local DEFAULTS = {
 	companions    = false,  -- companions greet too
 	mute_hello    = true,   -- no greeting when you walk past
 	mute_warnings = true,   -- no weapon warnings when you walk past
-	no_weapon_reaction = false, -- stalkers don't raise their gun / stop you when your weapon is drawn
+	mute_wait     = false,  -- no "what do you want?" / wait prompts within 5 m
+	no_weapon_reaction = false,       -- stalkers don't raise their gun / stop you when your weapon is drawn
+	no_guard_weapon_reaction = false, -- checkpoint/base guards don't react to a drawn weapon
 	mono          = true,   -- Monolith greet with other factions' lines
 	mono_greh     = true,   -- Sin
 	mono_military = true,
@@ -75,7 +77,9 @@ local COOLDOWN_MS   = DEFAULTS.cooldown * 1000
 local COMPANIONS    = DEFAULTS.companions
 local MUTE_HELLO    = DEFAULTS.mute_hello
 local MUTE_WARNINGS = DEFAULTS.mute_warnings
+local MUTE_WAIT     = DEFAULTS.mute_wait
 local NO_WEAPON_REACTION = DEFAULTS.no_weapon_reaction
+local NO_GUARD_WEAPON_REACTION = DEFAULTS.no_guard_weapon_reaction
 local DEBUG         = DEFAULTS.debug
 
 local last_greet = {}          -- npc id -> time_global() of his last dialog greeting (this session only)
@@ -115,7 +119,9 @@ local function load_settings()
 	COMPANIONS    = mcm("companions") and true or false
 	MUTE_HELLO    = mcm("mute_hello") and true or false
 	MUTE_WARNINGS = mcm("mute_warnings") and true or false
+	MUTE_WAIT     = mcm("mute_wait") and true or false
 	NO_WEAPON_REACTION = mcm("no_weapon_reaction") and true or false
+	NO_GUARD_WEAPON_REACTION = mcm("no_guard_weapon_reaction") and true or false
 	DEBUG         = mcm("debug") and true or false
 
 	local pool = {}
@@ -142,7 +148,44 @@ local MEET_FIELDS = { "close_distance", "close_anim", "close_snd_hello", "far_di
 local WEAPON_COND = "actor_has_weapon"
 local COND_EQ, COND_NEG = 3, 4               -- xr_logic.extract_conditions: '=' and '!' checks
 
+-- gulag_general.script writes these 6 fields explicitly in [meet@generic_lager], so smart-terrain
+-- camp stalkers need filtering here just like xr_meet's fallback default meet.
+local GENERIC_MEET_SECTIONS = {
+	["meet@generic_lager"] = true,
+}
+
+-- Checkpoint / base guard meet sections controlled by no_guard_weapon_reaction.
+local GUARD_MEET_SECTIONS = {
+	["meet@bar_zastava"]                = true,
+	["meet@bar_zastava_2"]              = true,
+	["meet@bar_dolg_general_animpoint"] = true,
+	["meet@bar_visitors_animpoint_meet"] = true,
+}
+
+-- Checkpoint / base guard logic sections whose on_info / on_actor_in_zone transitions check
+-- actor_has_weapon directly (Rostok Zastava 1/2, Yanov guards, Freedom base bodyguards).
+local GUARD_LOGIC_SECTIONS = {
+	["logic@duty_guard2"]                           = true,
+	["logic@duty_guard4"]                           = true,
+	["logic@duty_guard6"]                           = true,
+	["logic@duty_guard7"]                           = true,
+	["logic@duty_guard8"]                           = true,
+	["logic@duty2_guard2"]                          = true,
+	["logic@duty2_guard4"]                          = true,
+	["logic@jup_a6_duty_guarder"]                   = true,
+	["logic@jup_a6_freedom_guarder"]                = true,
+	["logic@mil_smart_terrain_7_7_freedom_bodyguard1"] = true,
+	["logic@mil_smart_terrain_7_7_freedom_bodyguard2"] = true,
+}
+
 local orig_init_meet                         -- xr_meet.init_meet before our wrapper; nil = not installed
+local orig_actor_has_weapon                  -- xr_conditions.actor_has_weapon before our wrapper
+local stealth_hooked = false                 -- Stealth Overhaul weapon-warning conditions wrapped once
+local STEALTH_CONDS = {
+	"stealth_squad_weapon_warn",
+	"stealth_weapon_threat",
+	"stealth_weapon_voice_muted",
+}
 local filtered_of = setmetatable({}, { __mode = "k" })  -- original condlist -> filtered (or false = no change)
 local original_of = setmetatable({}, { __mode = "k" })  -- filtered condlist -> original
 local meet_records = setmetatable({}, { __mode = "k" }) -- meet storage st -> section and its original condlists
@@ -194,9 +237,10 @@ end
 
 -- Puts the original or the filtered condlists into one NPC's meet storage, per the option.
 local function apply_meet(st, rec)
+	local off = rec.guard and NO_GUARD_WEAPON_REACTION or NO_WEAPON_REACTION
 	for field, orig in pairs(rec.fields) do
 		local v = orig
-		if NO_WEAPON_REACTION then
+		if off then
 			v = filtered_of[orig] or orig
 		end
 		st[field] = v
@@ -239,6 +283,9 @@ local function record_meet(ini, section, st)
 	hello_of[st] = own_section and type(hello) == "table" and ini:line_exist(section, "close_snd_hello")
 		and hello_record(hello) or nil
 
+	local is_guard = section and GUARD_MEET_SECTIONS[section] == true
+	local is_generic = not is_guard and section and GENERIC_MEET_SECTIONS[section] == true
+
 	local rec
 	for i = 1, #MEET_FIELDS do
 		local field = MEET_FIELDS[i]
@@ -246,8 +293,8 @@ local function record_meet(ini, section, st)
 		if type(cur) == "table" then
 			-- init_meet returns early when the section didn't change, leaving our filtered list in place
 			local orig = original_of[cur] or cur
-			if not (own_section and ini:line_exist(section, field)) and filter_condlist(orig) then
-				rec = rec or { section = st.meet_section, fields = {} }
+			if (is_guard or is_generic or not (own_section and ini:line_exist(section, field))) and filter_condlist(orig) then
+				rec = rec or { section = st.meet_section, guard = is_guard, fields = {} }
 				rec.fields[field] = orig
 			end
 		end
@@ -284,6 +331,53 @@ local function install_meet_hook()
 	xm.init_meet = init_meet_wrapped
 end
 
+local function actor_has_weapon_wrapped(actor, npc, ...)
+	if NO_GUARD_WEAPON_REACTION and npc then
+		local id = npc.id and npc:id()
+		local st = id and db.storage[id]
+		if st and st.section_logic and GUARD_LOGIC_SECTIONS[st.section_logic] then
+			return false
+		end
+	end
+	return orig_actor_has_weapon(actor, npc, ...)
+end
+
+local function install_guard_hook()
+	if orig_actor_has_weapon then return end
+	local xc = xr_conditions
+	local f = xc and xc.actor_has_weapon
+	if type(f) ~= "function" then
+		printf("%s xr_conditions.actor_has_weapon not found, guard weapon option is off", TAG)
+		return
+	end
+	orig_actor_has_weapon = f
+	xc.actor_has_weapon = actor_has_weapon_wrapped
+end
+
+-- Stealth Overhaul Reworked expands weapon reactions to regular squad members through these
+-- xr_conditions entries (loaded after us in on_game_start, so we hook on first update).
+local function install_stealth_hook()
+	if stealth_hooked then return end
+	local xc = xr_conditions
+	if not xc then return end
+	local found = false
+	for i = 1, #STEALTH_CONDS do
+		local key = STEALTH_CONDS[i]
+		local orig = xc[key]
+		if type(orig) == "function" then
+			found = true
+			xc[key] = function(...)
+				if NO_WEAPON_REACTION then return false end
+				return orig(...)
+			end
+		end
+	end
+	if found then
+		stealth_hooked = true
+		dbg("hooked Stealth Overhaul weapon-warning conditions")
+	end
+end
+
 -- Re-applies the option to every online NPC (only when it is changed in MCM).
 local function apply_all_meets()
 	local n = 0
@@ -295,13 +389,17 @@ local function apply_all_meets()
 			n = n + 1
 		end
 	end
-	dbg("raised-weapon reaction %s for %d online stalkers", NO_WEAPON_REACTION and "off" or "on", n)
+	dbg("raised-weapon reaction: generic=%s, guards=%s (%d online stalkers)",
+		NO_WEAPON_REACTION and "off" or "on",
+		NO_GUARD_WEAPON_REACTION and "off" or "on",
+		n)
 end
 
 local function on_option_change()
-	local was = NO_WEAPON_REACTION
+	local was_wpn = NO_WEAPON_REACTION
+	local was_guard = NO_GUARD_WEAPON_REACTION
 	load_settings()
-	if was ~= NO_WEAPON_REACTION then
+	if was_wpn ~= NO_WEAPON_REACTION or was_guard ~= NO_GUARD_WEAPON_REACTION then
 		apply_all_meets()
 	end
 end
@@ -360,7 +458,9 @@ end
 
 local function set_sound_play_filtered(npc_id, sound, ...)
 	if sound and npc_id ~= unfiltered_id then
-		if (MUTE_HELLO and HELLO_THEMES[sound]) or (MUTE_WARNINGS and WARNING_THEMES[sound]) then
+		if (MUTE_HELLO and HELLO_THEMES[sound])
+			or (MUTE_WARNINGS and WARNING_THEMES[sound])
+			or (MUTE_WAIT and sound == "meet_wait") then
 			dbg("muted walking-past sound %s (npc %s)", sound, tostring(npc_id))
 			return nil
 		end
@@ -418,6 +518,11 @@ end
 -- dlg_greet.walk_hello_muted(): true when walking-past greetings (meet_hello) are muted by us.
 function walk_hello_muted()
 	return MUTE_HELLO
+end
+
+-- dlg_greet.no_weapon_reaction(): true when raised-weapon reactions for generic stalkers are off.
+function no_weapon_reaction()
+	return NO_WEAPON_REACTION
 end
 
 local function provided_theme(npc, npc_id)
@@ -673,12 +778,14 @@ end
 local function on_first_update()
 	reset_state()
 	load_settings()
+	install_stealth_hook()
 end
 
 function on_game_start()
 	load_settings()
 	install_filter()
 	install_meet_hook()
+	install_guard_hook()
 	RegisterScriptCallback("GUI_on_show", on_gui_show)
 	RegisterScriptCallback("actor_on_first_update", on_first_update)
 	RegisterScriptCallback("actor_on_net_destroy", reset_state)

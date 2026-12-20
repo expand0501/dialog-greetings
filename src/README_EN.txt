@@ -1,4 +1,4 @@
-Dialog Greetings 1.2.1 by Expand
+Dialog Greetings 1.2.2 by Expand
 Stalkers greet you when you start talking to them - not every time you walk past.
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
@@ -15,8 +15,12 @@ WHAT IT DOES
 - Optional (on by default): stalkers also skip the "put your weapon away" / "stop"
   lines when you walk up to them with a weapon in your hands.
 - Optional (off by default): stalkers don't react to your raised weapon at all - they
-  don't aim at you or stop you, as if your weapon were lowered. Story characters with
-  their own rules (base checkpoints, guards) still react.
+  don't aim at you or stop you, as if your weapon were lowered. Covers generic camp
+  stalkers and Stealth Overhaul squad members.
+- Optional (off by default): checkpoint and base guards (Rostok Zastava checkpoints,
+  Yanov guards, Freedom base bodyguards) don't react to a drawn weapon either.
+- Optional (off by default): stalkers stop playing the repeated "what do you want? / wait"
+  chatter when you stand within 5 m of them.
 
 - Monolith (on by default): their own greeting files are silent, so Monolith stalkers greet
   you with the lines of other factions (Sin and Military by default, choose in MCM). Masked
@@ -46,7 +50,9 @@ MCM -> "Dialog Greetings" (all settings apply at once, no restart)
   When you walk past:
     No greeting when walking past               - on
     No weapon warnings when walking past        - on
+    No "what do you want?" chatter nearby       - off
     No reaction to a raised weapon              - off
+    No guard reaction to a drawn weapon         - off
   Monolith greetings:
     Monolith stalkers greet too                 - on
     Lines of Sin, Military                      - on
@@ -71,12 +77,19 @@ FOR MOD AUTHORS
   the stalker plays as his dialog greeting (or nil). Use play_always = true and
   register sounds for that stalker before returning an NPC sound theme.
 - dlg_greet.walk_hello_muted(): true when walking-past greetings are muted.
+- dlg_greet.no_weapon_reaction(): true when raised-weapon reactions for generic stalkers are off.
 
 PERFORMANCE
 One check when a dialog opens and one table lookup when a stalker starts a voice line. Stopping
 walking stalkers adds one "is he talking?" check to each stalker's AI planner update.
 
 VERSION HISTORY
+1.2.2 - Added MCM option "No 'what do you want?' chatter nearby" (off by default) to mute
+        meet_wait lines within 5 m.
+        Fixed "No reaction to a raised weapon": now also covers generic camp stalkers and
+        Stealth Overhaul Reworked squad members.
+        Added MCM option "No guard reaction to a drawn weapon" (off by default) for Rostok
+        Zastava checkpoints, Yanov guards and Freedom base bodyguards.
 1.2.1 - Readme: corrected the performance note.
 1.2.0 - NPC Talk Stop is now part of this mod. Remove the separate mod.
 1.1.0 - Monolith Voice Greetings is now part of this mod: Monolith stalkers greet you with

@@ -1,5 +1,12 @@
 # Changelog - Dialog Greetings by Expand
 
+- 1.2.2: Added MCM option "No 'what do you want?' chatter nearby" (`mute_wait`, off by default) to mute `meet_wait`
+  lines within 5 m. Fixed "No reaction to a raised weapon" (`no_weapon_reaction`): it now also covers generic
+  smart-terrain camp stalkers (`[meet@generic_lager]`) and Stealth Overhaul Reworked squad members (handled live in
+  `dlg_greet.script` without modifying Stealth Overhaul). Added MCM option "No guard reaction to a drawn weapon"
+  (`no_guard_weapon_reaction`, off by default) for Rostok Zastava checkpoints, Yanov guards, and Freedom base
+  bodyguards. Added public helper `dlg_greet.no_weapon_reaction()`.
+
 - 1.2.1: Readme performance note corrected (talk stop checks each stalker on planner updates). No code change.
 
 - 1.2.0: NPC Talk Stop 0.1.0 merged in (`nts_talk_stop.script`): walking stalkers stop and face you during a dialogue. Remove the separate mod.

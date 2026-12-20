@@ -15,7 +15,9 @@ function on_mcm_load()
 			{ id = "hdr_pass", type = "title", text = "ui_mcm_dlg_greet_hdr_pass", align = "l", clr = {255, 200, 200, 200} },
 			{ id = "mute_hello", type = "check", val = 1, def = true },
 			{ id = "mute_warnings", type = "check", val = 1, def = true },
+			{ id = "mute_wait", type = "check", val = 1, def = false },
 			{ id = "no_weapon_reaction", type = "check", val = 1, def = false },
+			{ id = "no_guard_weapon_reaction", type = "check", val = 1, def = false },
 
 			{ id = "hdr_mono", type = "title", text = "ui_mcm_dlg_greet_hdr_mono", align = "l", clr = {255, 200, 200, 200} },
 			{ id = "mono_note", type = "desc", text = "ui_mcm_dlg_greet_mono_note" },
