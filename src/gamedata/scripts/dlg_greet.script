@@ -1,4 +1,4 @@
--- Dialog Greetings 1.2.2 by Expand
+-- Dialog Greetings 1.3.0 by Expand
 -- Stalkers say their greeting line when you open a dialog with them, and (MCM) no longer greet you
 -- when you just walk past them.
 --
@@ -57,6 +57,8 @@ local DEFAULTS = {
 	mute_hello    = true,   -- no greeting when you walk past
 	mute_warnings = true,   -- no weapon warnings when you walk past
 	mute_wait     = false,  -- no "what do you want?" / wait prompts within 5 m
+	stare         = true,   -- change when stalkers stop to look at you
+	stare_dist    = 1,      -- ... to this distance in metres (0 = never)
 	no_weapon_reaction = false,       -- stalkers don't raise their gun / stop you when your weapon is drawn
 	no_guard_weapon_reaction = false, -- checkpoint/base guards don't react to a drawn weapon
 	mono          = true,   -- Monolith greet with other factions' lines
@@ -78,6 +80,8 @@ local COMPANIONS    = DEFAULTS.companions
 local MUTE_HELLO    = DEFAULTS.mute_hello
 local MUTE_WARNINGS = DEFAULTS.mute_warnings
 local MUTE_WAIT     = DEFAULTS.mute_wait
+local STARE         = DEFAULTS.stare
+local STARE_DIST    = DEFAULTS.stare_dist
 local NO_WEAPON_REACTION = DEFAULTS.no_weapon_reaction
 local NO_GUARD_WEAPON_REACTION = DEFAULTS.no_guard_weapon_reaction
 local DEBUG         = DEFAULTS.debug
@@ -120,6 +124,8 @@ local function load_settings()
 	MUTE_HELLO    = mcm("mute_hello") and true or false
 	MUTE_WARNINGS = mcm("mute_warnings") and true or false
 	MUTE_WAIT     = mcm("mute_wait") and true or false
+	STARE         = mcm("stare") and true or false
+	STARE_DIST    = clamp(mcm("stare_dist"), 0, 5, DEFAULTS.stare_dist)
 	NO_WEAPON_REACTION = mcm("no_weapon_reaction") and true or false
 	NO_GUARD_WEAPON_REACTION = mcm("no_guard_weapon_reaction") and true or false
 	DEBUG         = mcm("debug") and true or false
@@ -235,16 +241,82 @@ local function filter_condlist(list)
 	return out
 end
 
--- Puts the original or the filtered condlists into one NPC's meet storage, per the option.
-local function apply_meet(st, rec)
+---------------------------------------------------------------------------------------------------
+-- Walking past: when a stalker stops to look at you
+---------------------------------------------------------------------------------------------------
+-- The meet action takes a stalker over (he stops and faces you) while you are inside close_distance
+-- or far_distance, with or without an animation. With the option on, every entry of these two
+-- condlists becomes the slider distance, except "0" (wounded, squad members) and the weapon warning
+-- (=actor_has_weapon), which keeps its own distances. Talking doesn't depend on them.
+local STARE_FIELDS = { close_distance = true, far_distance = true }
+local stare_of = {}                          -- distance -> { condlist -> copy with that distance }
+
+local function needs_weapon(cond)
+	local checks = cond[2]
+	if not checks then return false end
+	for i = 1, #checks do
+		if checks[i][1] == WEAPON_COND and checks[i][2] == COND_EQ then return true end
+	end
+	return false
+end
+
+-- `list` with the slider distance; parsed condlists are shared, so it is a cached copy
+local function stare_condlist(list, dist)
+	local cache = stare_of[dist]
+	if not cache then
+		cache = setmetatable({}, { __mode = "k" })
+		stare_of[dist] = cache
+	end
+	local out = cache[list]
+	if out then return out end
+	local value = tostring(dist)
+	out = {}
+	for i = 1, #list do
+		local cond = list[i]
+		if cond[1] == "0" or needs_weapon(cond) then
+			out[i] = cond
+		else
+			out[i] = { value, cond[2], cond[3] }
+		end
+	end
+	cache[list] = out
+	original_of[out] = original_of[list] or list
+	return out
+end
+
+-- Stealth Overhaul Reworked converts these condlists after init_meet (squad members, close threat,
+-- one warning voice). A list written later, on MCM Apply, needs the same conversion.
+local function stealth_convert(field, list)
+	if not (xr_meet.__stealth_squad_warn and stealth_meet and stealth_meet.convert) then return list end
+	list = stealth_meet.convert(list, "stealth_squad_weapon_warn")
+	if field == "close_anim" and stealth_meet.add_close_threat then
+		list = stealth_meet.add_close_threat(list)
+	elseif (field == "far_snd" or field == "close_snd_hello") and stealth_meet.add_voice_mute then
+		list = stealth_meet.add_voice_mute(list)
+	end
+	return list
+end
+
+-- Puts the condlists the options ask for into one NPC's meet storage. A field is written only when
+-- that list changes, so another mod's later changes to it survive an MCM Apply. `live` = after init.
+local function apply_meet(st, rec, live)
 	local off = rec.guard and NO_GUARD_WEAPON_REACTION or NO_WEAPON_REACTION
+	local changed = false
 	for field, orig in pairs(rec.fields) do
 		local v = orig
 		if off then
 			v = filtered_of[orig] or orig
 		end
-		st[field] = v
+		if STARE and rec.stare[field] then
+			v = stare_condlist(v, STARE_DIST)
+		end
+		if v ~= rec.written[field] then
+			st[field] = live and stealth_convert(field, v) or v
+			rec.written[field] = v
+			changed = true
+		end
 	end
+	return changed
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -293,14 +365,23 @@ local function record_meet(ini, section, st)
 		if type(cur) == "table" then
 			-- init_meet returns early when the section didn't change, leaving our filtered list in place
 			local orig = original_of[cur] or cur
-			if (is_guard or is_generic or not (own_section and ini:line_exist(section, field))) and filter_condlist(orig) then
-				rec = rec or { section = st.meet_section, guard = is_guard, fields = {} }
+			local own = own_section and ini:line_exist(section, field)
+			local weapon = (is_guard or is_generic or not own) and filter_condlist(orig)
+			-- a distance from the NPC's own section (scripted NPCs, guards) is left alone
+			local stare = STARE_FIELDS[field] and (is_generic or not own)
+			if weapon or stare then
+				rec = rec or { section = st.meet_section, guard = is_guard, fields = {}, stare = {}, written = {} }
 				rec.fields[field] = orig
+				rec.stare[field] = stare or nil
+				rec.written[field] = cur
 			end
 		end
 	end
 	meet_records[st] = rec
-	if rec then apply_meet(st, rec) end
+	-- init_meet measured the distance with the unchanged condlists: measure again
+	if rec and apply_meet(st, rec) and st.meet_manager then
+		st.meet_manager:set_start_distance()
+	end
 end
 
 local function after_init_meet(ini, section, st, ...)
@@ -316,6 +397,10 @@ local function after_init_meet(ini, section, st, ...)
 end
 
 local function init_meet_wrapped(npc, ini, section, st, ...)
+	-- init_meet returns early for an unchanged section and keeps st as it is: so do we
+	if type(st) == "table" and section ~= "nil" and section == st.meet_section then
+		return orig_init_meet(npc, ini, section, st, ...)
+	end
 	return after_init_meet(ini, section, st, orig_init_meet(npc, ini, section, st, ...))
 end
 
@@ -385,11 +470,12 @@ local function apply_all_meets()
 		local st = s.meet
 		local rec = st and meet_records[st]
 		if rec and st.meet_section == rec.section then
-			apply_meet(st, rec)
+			apply_meet(st, rec, true)
 			n = n + 1
 		end
 	end
-	dbg("raised-weapon reaction: generic=%s, guards=%s (%d online stalkers)",
+	dbg("meet options: stop distance=%s, raised-weapon reaction: generic=%s, guards=%s (%d online stalkers)",
+		STARE and tostring(STARE_DIST) or "vanilla",
 		NO_WEAPON_REACTION and "off" or "on",
 		NO_GUARD_WEAPON_REACTION and "off" or "on",
 		n)
@@ -398,8 +484,10 @@ end
 local function on_option_change()
 	local was_wpn = NO_WEAPON_REACTION
 	local was_guard = NO_GUARD_WEAPON_REACTION
+	local was_stare, was_dist = STARE, STARE_DIST
 	load_settings()
-	if was_wpn ~= NO_WEAPON_REACTION or was_guard ~= NO_GUARD_WEAPON_REACTION then
+	if was_wpn ~= NO_WEAPON_REACTION or was_guard ~= NO_GUARD_WEAPON_REACTION
+		or was_stare ~= STARE or was_dist ~= STARE_DIST then
 		apply_all_meets()
 	end
 end

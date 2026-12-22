@@ -28,7 +28,15 @@ In `mod.json`, both readme titles + history, script header, both MCM text files 
   `sound_theme.script` or `[meet_hello]`). GAMMA `dev2` (2026-11-14): same, Anti-Lag doesn't touch these scripts.
 - Voiced Actor mods (actor voice) don't hook the dialog opening.
 
+## Stop-and-look option (1.3.0, Expand 2026-12-22)
+
+- **MCM** `stare` (on) and `stare_dist` (0-5 m, step 0.5, default 1; 0 = never): replaces every non-zero, non-weapon
+  entry of `close_distance` / `far_distance`, default meet and `[meet@generic_lager]`. Off = vanilla distances.
+- Weapon warning entries keep their distances unless `no_weapon_reaction` is on (then the slider applies).
+- Distances from an NPC's own meet section are left alone. Supersedes the unreleased `mods\no-npc-stare`.
+
 ## Open items
+- 1.3.0: not tested in game.
 - 1.1.0 (2026-12-14): Monolith merge released on Expand's request without an in-game test (static checks only).
 - 1.0.0 released 2026-11-14 after Expand tested it in game (1.0.0 = version label only; 0.1.1: weapon warnings muted by default). Test list used: greeting on dialog open (normal stalker, Duty/Freedom base NPCs, a story NPC),
   subtitles, no greeting from traders/hostile/wounded/companions, cooldown after trade, chance 0, walking past is

@@ -1,5 +1,9 @@
 # Changelog - Dialog Greetings by Expand
 
+- 1.3.0: Added MCM option "Change when stalkers stop to look at you" (`stare`, on by default) with a distance slider
+  (`stare_dist`, 0-5 m, default 1 m, 0 = never): stalkers walking or standing around no longer stop and turn to you
+  from 2-3 m away. Includes camp stalkers. Scripted NPCs' own distances and the weapon warning are unchanged.
+
 - 1.2.2: Added MCM option "No 'what do you want?' chatter nearby" (`mute_wait`, off by default) to mute `meet_wait`
   lines within 5 m. Fixed "No reaction to a raised weapon" (`no_weapon_reaction`): it now also covers generic
   smart-terrain camp stalkers (`[meet@generic_lager]`) and Stealth Overhaul Reworked squad members (handled live in

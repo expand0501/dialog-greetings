@@ -16,6 +16,8 @@ function on_mcm_load()
 			{ id = "mute_hello", type = "check", val = 1, def = true },
 			{ id = "mute_warnings", type = "check", val = 1, def = true },
 			{ id = "mute_wait", type = "check", val = 1, def = false },
+			{ id = "stare", type = "check", val = 1, def = true },
+			{ id = "stare_dist", type = "track", val = 2, min = 0, max = 5, step = 0.5, def = 1 },
 			{ id = "no_weapon_reaction", type = "check", val = 1, def = false },
 			{ id = "no_guard_weapon_reaction", type = "check", val = 1, def = false },
 

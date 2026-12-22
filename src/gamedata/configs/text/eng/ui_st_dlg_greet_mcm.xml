@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- Dialog Greetings 1.2.2 by Expand -->
+<!-- Dialog Greetings 1.3.0 by Expand -->
 <string_table>
 	<string id="ui_mcm_menu_dlg_greet">
 		<text>Dialog Greetings</text>
@@ -59,6 +59,18 @@
 	</string>
 	<string id="ui_mcm_dlg_greet_mute_wait_desc">
 		<text>Stalkers stop playing the repeated "what do you want? / wait" lines when you stand within 5 m of them.</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_stare">
+		<text>Change when stalkers stop to look at you</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_stare_desc">
+		<text>Stalkers stop and turn to you only within the distance below, instead of the vanilla 2-3 m. Scripted characters with their own distances and the drawn-weapon warning are not affected.</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_stare_dist">
+		<text>Stop and look distance (m)</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_stare_dist_desc">
+		<text>Used when the option above is on. 0 = they never stop to look at you (the idle "what do you want?" line stops too).</text>
 	</string>
 	<string id="ui_mcm_dlg_greet_no_weapon_reaction">
 		<text>No reaction to a raised weapon</text>

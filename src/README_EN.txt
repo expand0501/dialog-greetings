@@ -1,4 +1,4 @@
-Dialog Greetings 1.2.2 by Expand
+Dialog Greetings 1.3.0 by Expand
 Stalkers greet you when you start talking to them - not every time you walk past.
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
@@ -14,6 +14,8 @@ WHAT IT DOES
   3 m of them while you just walk past.
 - Optional (on by default): stalkers also skip the "put your weapon away" / "stop"
   lines when you walk up to them with a weapon in your hands.
+- Optional (on by default): stalkers stop and turn to look at you only within 1 m instead
+  of 2-3 m (distance 0-5 m in MCM, 0 = never).
 - Optional (off by default): stalkers don't react to your raised weapon at all - they
   don't aim at you or stop you, as if your weapon were lowered. Covers generic camp
   stalkers and Stealth Overhaul squad members.
@@ -51,6 +53,8 @@ MCM -> "Dialog Greetings" (all settings apply at once, no restart)
     No greeting when walking past               - on
     No weapon warnings when walking past        - on
     No "what do you want?" chatter nearby       - off
+    Change when stalkers stop to look at you    - on
+    Stop and look distance (m)                  - 0..5, default 1 (0 = never)
     No reaction to a raised weapon              - off
     No guard reaction to a drawn weapon         - off
   Monolith greetings:
@@ -84,6 +88,8 @@ One check when a dialog opens and one table lookup when a stalker starts a voice
 walking stalkers adds one "is he talking?" check to each stalker's AI planner update.
 
 VERSION HISTORY
+1.3.0 - New MCM option "Change when stalkers stop to look at you" (on by default) with a
+        distance slider (default 1 m, 0 = never).
 1.2.2 - Added MCM option "No 'what do you want?' chatter nearby" (off by default) to mute
         meet_wait lines within 5 m.
         Fixed "No reaction to a raised weapon": now also covers generic camp stalkers and
