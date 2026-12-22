@@ -33,7 +33,7 @@ In `mod.json`, both readme titles + history, script header, both MCM text files 
 - **MCM** `stare` (on) and `stare_dist` (0-5 m, step 0.5, default 1; 0 = never): replaces every non-zero, non-weapon
   entry of `close_distance` / `far_distance`, default meet and `[meet@generic_lager]`. Off = vanilla distances.
 - Weapon warning entries keep their distances unless `no_weapon_reaction` is on (then the slider applies).
-- Distances from an NPC's own meet section are left alone. Supersedes the unreleased `mods\no-npc-stare`.
+- Distances from an NPC's own meet section are left alone.
 
 ## Open items
 - 1.3.0: not tested in game.
