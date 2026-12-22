@@ -1,4 +1,4 @@
-Dialog Greetings 1.3.0 by Expand
+Dialog Greetings 1.4.1 by Expand
 Stalkers greet you when you start talking to them - not every time you walk past.
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
@@ -30,10 +30,13 @@ WHAT IT DOES
   Greetings": disable it (while it is enabled, it keeps handling Monolith). Its MCM
   settings don't carry over.
 
+- Optional (on by default): characters with their own goodbye line (many traders,
+  technicians, barmen) say it when you close the dialog. Ordinary stalkers have no
+  goodbye recordings and stay silent. Needs the dialog greeting to be on.
 Hostile and wounded stalkers and hostages waiting for rescue stay silent. Characters
 without greeting voice lines stay silent too. Companions don't greet by default (MCM).
-The same stalker doesn't greet you again for 60 seconds (MCM), so reopening a
-dialog, for example after trading, doesn't repeat the greeting.
+The same stalker doesn't greet you again for 6 in-game hours (MCM, remembered in your
+save). Set the hours to 0 to use a delay in seconds instead (default 60).
 
 REQUIREMENTS
 - Anomaly 1.5.2+ / G.A.M.M.A. No other mods needed.
@@ -48,6 +51,9 @@ MCM -> "Dialog Greetings" (all settings apply at once, no restart)
     Greet when a dialog opens                   - on
     Greeting chance (%)                         - 0..100, default 100
     Greet the same stalker again after (seconds) - 0..600, default 60 (0 = every time)
+    Greet the same stalker again after (game hours) - 0..24, default 6
+                                                  (above 0 replaces the seconds)
+    Goodbye when the dialog closes              - on
     Companions greet too                        - off
   When you walk past:
     No greeting when walking past               - on
@@ -88,6 +94,9 @@ One check when a dialog opens and one table lookup when a stalker starts a voice
 walking stalkers adds one "is he talking?" check to each stalker's AI planner update.
 
 VERSION HISTORY
+1.4.1 - The Rostok Duty medic greets you in the other Duty voice, no longer in Petrenko's.
+1.4.0 - Characters with their own goodbye line say it when you close the dialog. The same
+        stalker greets you again after 6 in-game hours (MCM, 0 = the old seconds delay).
 1.3.0 - New MCM option "Change when stalkers stop to look at you" (on by default) with a
         distance slider (default 1 m, 0 = never).
 1.2.2 - Added MCM option "No 'what do you want?' chatter nearby" (off by default) to mute

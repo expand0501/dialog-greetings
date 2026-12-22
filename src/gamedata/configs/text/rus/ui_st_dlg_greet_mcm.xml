@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- Dialog Greetings 1.3.0 by Expand -->
+<!-- Dialog Greetings 1.4.1 by Expand -->
 <string_table>
 	<string id="ui_mcm_menu_dlg_greet">
 		<text>Приветствия в диалоге</text>
@@ -31,6 +31,18 @@
 	</string>
 	<string id="ui_mcm_dlg_greet_cooldown_desc">
 		<text>Сколько секунд тот же сталкер не здоровается снова, чтобы повторное открытие диалога (например, после торговли) не повторяло приветствие. 0 = здоровается при каждом открытии диалога.</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_regreet_hours">
+		<text>Снова здороваться с тем же сталкером через (игровые часы)</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_regreet_hours_desc">
+		<text>Через сколько игровых часов тот же сталкер поздоровается снова; запоминается в сохранении. Если больше 0, заменяет настройку в секундах выше. 0 = использовать настройку в секундах.</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_farewell">
+		<text>Прощание при закрытии диалога</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_farewell_desc">
+		<text>Персонажи с собственной фразой прощания (многие торговцы, техники, бармены) произносят её, когда вы закрываете диалог. У обычных сталкеров такой записи нет, они молчат. Использует шанс приветствия. Работает, только если включено «Приветствие при открытии диалога».</text>
 	</string>
 	<string id="ui_mcm_dlg_greet_companions">
 		<text>Компаньоны тоже здороваются</text>

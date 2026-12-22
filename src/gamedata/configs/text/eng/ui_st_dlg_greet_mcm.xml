@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- Dialog Greetings 1.3.0 by Expand -->
+<!-- Dialog Greetings 1.4.1 by Expand -->
 <string_table>
 	<string id="ui_mcm_menu_dlg_greet">
 		<text>Dialog Greetings</text>
@@ -31,6 +31,18 @@
 	</string>
 	<string id="ui_mcm_dlg_greet_cooldown_desc">
 		<text>How long the same stalker stays silent after greeting you, so reopening a dialog (for example after trading) doesn't repeat the greeting. 0 = greets every time a dialog opens.</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_regreet_hours">
+		<text>Greet the same stalker again after (game hours)</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_regreet_hours_desc">
+		<text>In-game hours before the same stalker greets you again, remembered in your save. Above 0 this replaces the seconds setting above. 0 = use the seconds setting.</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_farewell">
+		<text>Goodbye when the dialog closes</text>
+	</string>
+	<string id="ui_mcm_dlg_greet_farewell_desc">
+		<text>Characters with their own goodbye line (many traders, technicians, barmen) say it when you close the dialog. Ordinary stalkers have no such recording and stay silent. Uses the greeting chance. Needs "Greet when a dialog opens" to be on.</text>
 	</string>
 	<string id="ui_mcm_dlg_greet_companions">
 		<text>Companions greet too</text>

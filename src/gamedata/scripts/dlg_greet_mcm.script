@@ -10,6 +10,8 @@ function on_mcm_load()
 			{ id = "enabled", type = "check", val = 1, def = true },
 			{ id = "chance", type = "track", val = 2, min = 0, max = 100, step = 5, def = 100 },
 			{ id = "cooldown", type = "track", val = 2, min = 0, max = 600, step = 10, def = 60 },
+			{ id = "regreet_hours", type = "track", val = 2, min = 0, max = 24, step = 1, def = 6 },
+			{ id = "farewell", type = "check", val = 1, def = true },
 			{ id = "companions", type = "check", val = 1, def = false },
 
 			{ id = "hdr_pass", type = "title", text = "ui_mcm_dlg_greet_hdr_pass", align = "l", clr = {255, 200, 200, 200} },

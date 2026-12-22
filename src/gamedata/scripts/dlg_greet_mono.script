@@ -1,4 +1,4 @@
--- Dialog Greetings 1.3.0 by Expand
+-- Dialog Greetings 1.4.1 by Expand
 -- Monolith greetings: every Monolith greeting file is silent (vanilla monolith_3 and Dux's monolith_1 /
 -- monolith_2 are a 0.2 s placeholder), so Monolith stalkers borrow the greeting lines of other factions.
 --
@@ -38,6 +38,13 @@ for i = 1, #FACTIONS do
 		ALL_THEMES[#ALL_THEMES+1] = dlg
 	end
 end
+
+-- characters who greet with another voice set of their faction (fixed, by story id). Only while they
+-- still have the voice named here, so a mod that gives them another one is left alone.
+local SWAPPED = {
+	-- Rostok Duty medic: dolg_1 is also Petrenko's voice
+	bar_dolg_medic = { prefix = "characters_voice\\human\\dolg_1\\", faction = "dolg", mask = "3" },
+}
 
 local pool = {}              -- enabled faction names; empty = Monolith greetings off
 local loaded = {}            -- npc id -> { [theme name] = true } themes added to this NPC while online
@@ -83,11 +90,18 @@ local function ensure_loaded(npc, npc_id, name)
 	return true
 end
 
--- Theme npc should play instead of his own (silent) greeting, or nil to leave him alone.
+-- Theme npc should play instead of his own (silent or swapped) greeting, or nil to leave him alone.
 -- dialog: true for the dialog greeting, false for walking past.
 function borrowed_theme(npc, npc_id, dialog)
+	if not (npc and npc_id) then return nil end
+	local sid = get_object_story_id(npc_id)
+	local swap = sid and SWAPPED[sid]
+	if swap and npc:sound_prefix() == swap.prefix then
+		local name = THEMES[swap.faction][swap.mask][dialog]
+		return ensure_loaded(npc, npc_id, name) and name or nil
+	end
 	local n = #pool
-	if n == 0 or mvg_greet or not (npc and npc_id) then return nil end
+	if n == 0 or mvg_greet then return nil end
 	local mask = MASK_BY_PREFIX[npc:sound_prefix()]
 	if not mask then return nil end
 	local faction = pool[npc_id % n + 1]

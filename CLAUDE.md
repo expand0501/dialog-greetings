@@ -35,8 +35,17 @@ In `mod.json`, both readme titles + history, script header, both MCM text files 
 - Weapon warning entries keep their distances unless `no_weapon_reaction` is on (then the slider applies).
 - Distances from an NPC's own meet section are left alone.
 
+## Farewell, game hours, medic voice (1.4.0 / 1.4.1, Expand 2026-12-22)
+
+- **MCM** `farewell` (on): an NPC whose own meet section sets `close_snd_bye` says it on dialog close; greeting chance;
+  needs `enabled`. Generic stalkers have no goodbye recordings.
+- **MCM** `regreet_hours` (0-24, default 6): above 0 replaces `cooldown`; saved in `m_data.dlg_greet`.
+- **Fixed** (`SWAPPED` in `dlg_greet_mono.script`): `bar_dolg_medic` greets with `dolg_3` lines.
+- R.U.D.E. (enabled in Expand's build): overlaps the talk stop by design (its poses play over ours); not yet tested.
+
 ## Open items
-- 1.3.0: not tested in game.
+- 1.3.0, 1.4.0, 1.4.1: not tested in game. Suite scenarios `regreet`, `farewell`, `farewell_named`, `stare`, `talkstop`
+  are written and not yet run.
 - 1.1.0 (2026-12-14): Monolith merge released on Expand's request without an in-game test (static checks only).
 - 1.0.0 released 2026-11-14 after Expand tested it in game (1.0.0 = version label only; 0.1.1: weapon warnings muted by default). Test list used: greeting on dialog open (normal stalker, Duty/Freedom base NPCs, a story NPC),
   subtitles, no greeting from traders/hostile/wounded/companions, cooldown after trade, chance 0, walking past is
