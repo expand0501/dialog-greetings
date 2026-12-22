@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- Dialog Greetings 1.4.1 by Expand -->
+<!-- Dialog Greetings 1.4.2 by Expand -->
 <string_table>
 	<string id="ui_mcm_menu_dlg_greet">
 		<text>Dialog Greetings</text>
@@ -36,7 +36,7 @@
 		<text>Greet the same stalker again after (game hours)</text>
 	</string>
 	<string id="ui_mcm_dlg_greet_regreet_hours_desc">
-		<text>In-game hours before the same stalker greets you again, remembered in your save. Above 0 this replaces the seconds setting above. 0 = use the seconds setting.</text>
+		<text>In-game hours before the same stalker greets you again. Above 0 this replaces the seconds setting above. 0 = use the seconds setting.</text>
 	</string>
 	<string id="ui_mcm_dlg_greet_farewell">
 		<text>Goodbye when the dialog closes</text>

@@ -1,11 +1,13 @@
 # Changelog - Dialog Greetings by Expand
 
+- 1.4.2: text only: the readmes and the `regreet_hours` hint no longer say the delay is remembered in the save (not
+  confirmed after save + load).
+
 - 1.4.1: the Rostok Duty medic (`bar_dolg_medic`) greets with the `dolg_3` lines (fixed): his `dolg_1` voice is
   also Petrenko's. Dialog and walking past; his other lines are unchanged.
 
 - 1.4.0: NPCs with their own goodbye line (`close_snd_bye`) say it when the dialog closes (MCM `farewell`, on).
-  New MCM `regreet_hours` (0-24, default 6): the same stalker greets again after that many game hours, saved in
-  `m_data.dlg_greet`; above 0 it replaces `cooldown`.
+  New MCM `regreet_hours` (0-24, default 6): the same stalker greets again after that many game hours; above 0 it replaces `cooldown`.
 
 - 1.3.0: Added MCM option "Change when stalkers stop to look at you" (`stare`, on by default) with a distance slider
   (`stare_dist`, 0-5 m, default 1 m, 0 = never): stalkers walking or standing around no longer stop and turn to you

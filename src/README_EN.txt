@@ -1,4 +1,4 @@
-Dialog Greetings 1.4.1 by Expand
+Dialog Greetings 1.4.2 by Expand
 Stalkers greet you when you start talking to them - not every time you walk past.
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
@@ -35,8 +35,7 @@ WHAT IT DOES
   goodbye recordings and stay silent. Needs the dialog greeting to be on.
 Hostile and wounded stalkers and hostages waiting for rescue stay silent. Characters
 without greeting voice lines stay silent too. Companions don't greet by default (MCM).
-The same stalker doesn't greet you again for 6 in-game hours (MCM, remembered in your
-save). Set the hours to 0 to use a delay in seconds instead (default 60).
+The same stalker doesn't greet you again for 6 in-game hours (MCM). Set the hours to 0 to use a delay in seconds instead (default 60).
 
 REQUIREMENTS
 - Anomaly 1.5.2+ / G.A.M.M.A. No other mods needed.
@@ -94,6 +93,7 @@ One check when a dialog opens and one table lookup when a stalker starts a voice
 walking stalkers adds one "is he talking?" check to each stalker's AI planner update.
 
 VERSION HISTORY
+1.4.2 - Text fix: the hours between greetings are no longer described as kept in your save.
 1.4.1 - The Rostok Duty medic greets you in the other Duty voice, no longer in Petrenko's.
 1.4.0 - Characters with their own goodbye line say it when you close the dialog. The same
         stalker greets you again after 6 in-game hours (MCM, 0 = the old seconds delay).
