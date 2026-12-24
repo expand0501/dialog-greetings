@@ -70,8 +70,9 @@ Moved from `CLAUDE.md` on 2026-12-08. Read only the section the task needs; the 
 - Finding an unknown line: with MCM Debug log on, every `set_sound_play` call for a stalker within 20 m is logged
   as `[DialogGreetings] npc <id> (<name>) plays sound <theme>` (debug only; muted ones as `muted walking-past`).
 - Save safety: Anomaly saves through marshal (`USE_MARSHAL`), `xr_sound.actor_save_state` stores theme state by
-  section name, so adding/removing a theme is safe. The mod saves nothing; `last_greet` (per-NPC cooldown) lives
-  for the session and is cleared on first update / net destroy.
+  section name, so adding/removing a theme is safe. The mod saves only `m_data.dlg_greet` (game time of each NPC's
+  last greeting, since 1.4.0), which is ignored without the mod; `last_greet` (seconds cooldown) lives for the session
+  and is cleared on first update / net destroy.
 - Public API (1.0.5, for Monolith Voice Greetings): `add_greeting_provider(fn)`; in `greet()`, after all checks,
   providers are asked (pcall, a broken one logs once per call) for a loaded theme name; that theme replaces
   `dlg_greet_hello` and skips our own `theme.npc` check. `walk_hello_muted()` returns `MUTE_HELLO`. Keep both

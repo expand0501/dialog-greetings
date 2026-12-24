@@ -28,7 +28,7 @@ Runner: `tools\autotest\mod\gamedata\scripts\zzz_claude_autotest_dg.script`, `ru
 ## Scenarios
 | Scenario | Setup | Proof | UNCLEAR when |
 |---|---|---|---|
-| `basics` | none | version 1.0.5 (script header, text files), wrappers in place, sound theme loaded with `play_always`, no cooldown, MCM page ids/defaults = runner copy = mod `DEFAULTS`, eng strings resolve, rus same ids + cp1251, public API, `filter_condlist` on fixed condlists vs runner copy, once-per-visit logic with a stubbed vanilla | internals not readable |
+| `basics` | none | version 1.4.3 (script header, text files), wrappers in place, sound theme loaded with `play_always`, no cooldown, MCM page ids/defaults = runner copy = mod `DEFAULTS`, eng strings resolve, rus same ids + cp1251, public API, Skadovsk guard sections listed, `filter_condlist` on fixed condlists vs runner copy, once-per-visit logic with a stubbed vanilla | internals not readable |
 | `greet` | defaults | dialog opens, inner call `dlg_greet_hello` for the partner, `sound_table[id]` = our theme, debug line `greets with` | no dialog / NPC without greeting voice set |
 | `cooldown` | cooldown 60 | 2nd dialog: no greeting, line `greeted N ms ago` | |
 | `cooldown_off` | cooldown 0 | 2nd dialog greets again | |
@@ -45,7 +45,10 @@ Runner: `tools\autotest\mod\gamedata\scripts\zzz_claude_autotest_dg.script`, `ru
 | `mcm_live` | change mute_hello / enabled live | filter and greeting follow | |
 | `no_mcm` | every MCM value nil | defaults apply (greets, mutes) | |
 | `mcm_open` | MCM opened on the page, Cancel | no error | |
-| `saveload` | greet, save, load | wrappers installed once, greets again after load (cooldown cleared), no errors; overwrites `claude_autotest` | |
+| `saveload` | Hardcore Saves off in memory; greet, save, load | save file written, wrappers installed once, silent after the load (game hours remembered), greets with hours and cooldown 0; overwrites `claude_autotest` | |
+| `use_warning` | NPC's `snd_on_use` = `meet_hide_weapon` | heard on `xr_meet.notify_on_use`, muted otherwise | no meet storage |
+| `guard_option` | NPC's meet record marked as a guard's; both weapon options switched live | guard fields follow `no_guard_weapon_reaction` only (1.4.3) | no meet record |
+| `sitters` | talk to a sitting stalker (one with a stored "walk" if any) | planner action 199401 never runs, he still sits; logs `movement_type()` of all sitters | no sitter within 60 m |
 
 ## Not automated (for Expand)
 - How the greeting sounds and whether subtitles show (by ear / eye).

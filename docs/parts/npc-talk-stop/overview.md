@@ -34,6 +34,6 @@ faces the player until the dialogue ends, then resumes his job. Fixes NPCs whose
 
 ## Open items
 
-- 0.1.0 untested in game.
+- Stop behaviour run in game by Expand (told 2026-12-17).
 - Squad leaders keep facing the player after the dialogue while within 2-3 m (vanilla meet `close_distance`); left
   as is unless Expand asks.

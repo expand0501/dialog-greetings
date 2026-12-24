@@ -14,11 +14,14 @@ Stalkers greet you when you start talking to them, not every time you walk past.
 - Optional (on by default): no more "hello" every time you walk within 3 m of a stalker.
 - Optional (on by default): no "put your weapon away" / "stop" lines when you walk up with a weapon drawn.
 - Optional (off by default): stalkers don't react to your raised weapon at all (no aiming at you, no stopping you); story guards keep their rules.
-- Hostile, wounded and voiceless characters (traders) stay silent; companions only if you want (MCM).
+- Hostile and wounded characters stay silent, as do those without a greeting voice; companions only if you want (MCM).
+- Stalkers stop to look at you only within 1 m (MCM: 0-5 m, or vanilla distances).
+- Optional (off by default): checkpoint and base guards don't react to your raised weapon (separate switch).
+- Walking stalkers stop and face you while you talk to them.
 - Monolith stalkers, whose own greetings are silent, greet you with other factions' lines (replaces Monolith Voice Greetings).
 - Characters with their own goodbye line (many traders, technicians, barmen) say it when you close the dialog.
 - The same stalker greets you again after 6 in-game hours (or a delay in seconds); greeting chance in MCM.
-- No replaced game scripts, no per-frame work, safe to add or remove mid-playthrough.
+- No replaced game scripts, safe to add or remove mid-playthrough.
 
 ## Installation (Mod Organizer 2)
 
@@ -58,11 +61,14 @@ do not use it commercially and keep the same license.
 - По желанию (включено по умолчанию): больше никаких "привет" каждый раз, когда вы проходите ближе 3 м от сталкера.
 - По желанию (включено по умолчанию): никаких "убери оружие" / "стоять", когда вы подходите с оружием в руках.
 - По желанию (выключено по умолчанию): сталкеры вообще не реагируют на оружие в руках (не целятся, не останавливают); сюжетная охрана работает как раньше.
-- Враждебные, раненые и неозвученные персонажи (торговцы) молчат; компаньоны — только если включить (MCM).
+- Враждебные и раненые персонажи молчат, как и те, у кого нет озвучки приветствия; компаньоны — только если включить (MCM).
+- Сталкеры останавливаются посмотреть на вас только в пределах 1 м (MCM: 0-5 м или обычные расстояния).
+- По желанию (выключено по умолчанию): охрана блокпостов и баз не реагирует на оружие в руках (отдельный переключатель).
+- Идущие сталкеры останавливаются и поворачиваются к вам, пока вы разговариваете.
 - Монолитовцы, чьи приветствия беззвучны, здороваются фразами других группировок (заменяет Monolith Voice Greetings).
 - Персонажи с собственной фразой прощания (многие торговцы, техники, бармены) произносят её при закрытии диалога.
 - Тот же сталкер здоровается снова через 6 игровых часов (или задержка в секундах); шанс приветствия в MCM.
-- Не заменяет скрипты игры, ничего не делает каждый кадр, можно ставить и удалять посреди прохождения.
+- Не заменяет скрипты игры, можно ставить и удалять посреди прохождения.
 
 ### Установка (Mod Organizer 2)
 

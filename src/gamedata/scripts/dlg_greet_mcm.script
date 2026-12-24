@@ -1,42 +1,43 @@
 -- MCM menu for Dialog Greetings by Expand
--- Defaults must match DEFAULTS in dlg_greet.script (used when MCM is not installed).
+-- Defaults come from dlg_greet.DEFAULTS (also used when MCM is not installed).
 function on_mcm_load()
+	local d = dlg_greet.DEFAULTS
 	return {
 		id = "dlg_greet", sh = true, gr = {
 			{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_dlg_greet_title", size = {512, 50}, spacing = 20 },
 			{ id = "credits", type = "desc", text = "ui_mcm_dlg_greet_credits" },
 
 			{ id = "hdr_dialog", type = "title", text = "ui_mcm_dlg_greet_hdr_dialog", align = "l", clr = {255, 200, 200, 200} },
-			{ id = "enabled", type = "check", val = 1, def = true },
-			{ id = "chance", type = "track", val = 2, min = 0, max = 100, step = 5, def = 100 },
-			{ id = "cooldown", type = "track", val = 2, min = 0, max = 600, step = 10, def = 60 },
-			{ id = "regreet_hours", type = "track", val = 2, min = 0, max = 24, step = 1, def = 6 },
-			{ id = "farewell", type = "check", val = 1, def = true },
-			{ id = "companions", type = "check", val = 1, def = false },
+			{ id = "enabled", type = "check", val = 1, def = d.enabled },
+			{ id = "chance", type = "track", val = 2, min = 0, max = 100, step = 5, def = d.chance },
+			{ id = "cooldown", type = "track", val = 2, min = 0, max = 600, step = 10, def = d.cooldown },
+			{ id = "regreet_hours", type = "track", val = 2, min = 0, max = 24, step = 1, def = d.regreet_hours },
+			{ id = "farewell", type = "check", val = 1, def = d.farewell },
+			{ id = "companions", type = "check", val = 1, def = d.companions },
 
 			{ id = "hdr_pass", type = "title", text = "ui_mcm_dlg_greet_hdr_pass", align = "l", clr = {255, 200, 200, 200} },
-			{ id = "mute_hello", type = "check", val = 1, def = true },
-			{ id = "mute_warnings", type = "check", val = 1, def = true },
-			{ id = "mute_wait", type = "check", val = 1, def = false },
-			{ id = "stare", type = "check", val = 1, def = true },
-			{ id = "stare_dist", type = "track", val = 2, min = 0, max = 5, step = 0.5, def = 1 },
-			{ id = "no_weapon_reaction", type = "check", val = 1, def = false },
-			{ id = "no_guard_weapon_reaction", type = "check", val = 1, def = false },
+			{ id = "mute_hello", type = "check", val = 1, def = d.mute_hello },
+			{ id = "mute_warnings", type = "check", val = 1, def = d.mute_warnings },
+			{ id = "mute_wait", type = "check", val = 1, def = d.mute_wait },
+			{ id = "stare", type = "check", val = 1, def = d.stare },
+			{ id = "stare_dist", type = "track", val = 2, min = 0, max = 5, step = 0.5, def = d.stare_dist },
+			{ id = "no_weapon_reaction", type = "check", val = 1, def = d.no_weapon_reaction },
+			{ id = "no_guard_weapon_reaction", type = "check", val = 1, def = d.no_guard_weapon_reaction },
 
 			{ id = "hdr_mono", type = "title", text = "ui_mcm_dlg_greet_hdr_mono", align = "l", clr = {255, 200, 200, 200} },
 			{ id = "mono_note", type = "desc", text = "ui_mcm_dlg_greet_mono_note" },
-			{ id = "mono", type = "check", val = 1, def = true },
-			{ id = "mono_greh", type = "check", val = 1, def = true },
-			{ id = "mono_military", type = "check", val = 1, def = true },
-			{ id = "mono_stalker", type = "check", val = 1, def = false },
-			{ id = "mono_csky", type = "check", val = 1, def = false },
-			{ id = "mono_dolg", type = "check", val = 1, def = false },
-			{ id = "mono_freedom", type = "check", val = 1, def = false },
-			{ id = "mono_bandit", type = "check", val = 1, def = false },
-			{ id = "mono_ecolog", type = "check", val = 1, def = false },
+			{ id = "mono", type = "check", val = 1, def = d.mono },
+			{ id = "mono_greh", type = "check", val = 1, def = d.mono_greh },
+			{ id = "mono_military", type = "check", val = 1, def = d.mono_military },
+			{ id = "mono_stalker", type = "check", val = 1, def = d.mono_stalker },
+			{ id = "mono_csky", type = "check", val = 1, def = d.mono_csky },
+			{ id = "mono_dolg", type = "check", val = 1, def = d.mono_dolg },
+			{ id = "mono_freedom", type = "check", val = 1, def = d.mono_freedom },
+			{ id = "mono_bandit", type = "check", val = 1, def = d.mono_bandit },
+			{ id = "mono_ecolog", type = "check", val = 1, def = d.mono_ecolog },
 
 			{ id = "hdr_misc", type = "title", text = "ui_mcm_dlg_greet_hdr_misc", align = "l", clr = {255, 200, 200, 200} },
-			{ id = "debug", type = "check", val = 1, def = false },
+			{ id = "debug", type = "check", val = 1, def = d.debug },
 		}
 	}
 end

@@ -1,5 +1,14 @@
 # Changelog - Dialog Greetings by Expand
 
+- 1.4.3: `no_guard_weapon_reaction` also covers the three Skadovsk guards (`logic@zat_a2_guarder_1..3`).
+  With `mute_warnings` on, a weapon warning answering the use key is no longer muted (Zaton B5 stalker
+  commander). Fixed: with Stealth Overhaul Reworked, its squad weapon conditions follow the guard
+  option for guards, not the generic one. Guards known by their logic section (Skadovsk) follow
+  the guard option in the meet scheme too. Fixed: the debug log names only lines that started and writes a muted
+  line once per stalker until the theme changes. Fixed: with `no_weapon_reaction` on and `no_guard_weapon_reaction` off, checkpoint guards lost
+  their weapon reaction in the meet scheme (since 1.2.2). MCM defaults now come from the one `DEFAULTS` table. The readmes and the hint say again that the
+  delay is remembered in the save. Automatic run `20261224-031952`: 4 of 4 scenarios PASS.
+
 - 1.4.2: text only: the readmes and the `regreet_hours` hint no longer say the delay is remembered in the save (not
   confirmed after save + load).
 

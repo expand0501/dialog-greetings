@@ -1,4 +1,4 @@
-Dialog Greetings 1.4.2 by Expand
+Dialog Greetings 1.4.3 by Expand
 Stalkers greet you when you start talking to them - not every time you walk past.
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
@@ -20,7 +20,7 @@ WHAT IT DOES
   don't aim at you or stop you, as if your weapon were lowered. Covers generic camp
   stalkers and Stealth Overhaul squad members.
 - Optional (off by default): checkpoint and base guards (Rostok Zastava checkpoints,
-  Yanov guards, Freedom base bodyguards) don't react to a drawn weapon either.
+  Yanov guards, Freedom base bodyguards, Skadovsk guards) don't react to a drawn weapon either.
 - Optional (off by default): stalkers stop playing the repeated "what do you want? / wait"
   chatter when you stand within 5 m of them.
 
@@ -35,7 +35,8 @@ WHAT IT DOES
   goodbye recordings and stay silent. Needs the dialog greeting to be on.
 Hostile and wounded stalkers and hostages waiting for rescue stay silent. Characters
 without greeting voice lines stay silent too. Companions don't greet by default (MCM).
-The same stalker doesn't greet you again for 6 in-game hours (MCM). Set the hours to 0 to use a delay in seconds instead (default 60).
+The same stalker doesn't greet you again for 6 in-game hours (MCM, remembered in your
+save). Set the hours to 0 to use a delay in seconds instead (default 60).
 
 REQUIREMENTS
 - Anomaly 1.5.2+ / G.A.M.M.A. No other mods needed.
@@ -75,7 +76,8 @@ COMPATIBILITY
   dlg_greet_mono_*) that use the vanilla greeting voice files, so voice packs that replace
   those files are used too.
 - Walking-past muting filters the vanilla greeting sound (meet_hello) and, if enabled, the
-  weapon warnings (meet_hide_weapon, meet_stop) wherever they are played.
+  weapon warnings (meet_hide_weapon, meet_stop) wherever they are played, except when a
+  stalker answers the use key with one.
   It also mutes the walking-past lines of story characters with their own greeting
   (Sakharov, the Rostok Duty technician, Zhorik and Garik at the bar...) and of the Duty
   guard on the Rostok hangar catwalk. The Rostok informant keeps his line, but says it only
@@ -93,6 +95,11 @@ One check when a dialog opens and one table lookup when a stalker starts a voice
 walking stalkers adds one "is he talking?" check to each stalker's AI planner update.
 
 VERSION HISTORY
+1.4.3 - "No guard reaction to a drawn weapon" also covers the Skadovsk guards. With weapon
+        warnings muted, a stalker who refuses to talk still says why when you press use.
+        Fixed: "No reaction to a raised weapon" no longer changes the guards' meet reaction.
+        The hours between greetings are kept in your save (checked with a save and load).
+        Fixed: with Stealth Overhaul Reworked, guards follow the guard weapon option.
 1.4.2 - Text fix: the hours between greetings are no longer described as kept in your save.
 1.4.1 - The Rostok Duty medic greets you in the other Duty voice, no longer in Petrenko's.
 1.4.0 - Characters with their own goodbye line say it when you close the dialog. The same
