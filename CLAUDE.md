@@ -45,10 +45,10 @@ In `mod.json`, both readme titles + history, script header, both MCM text files 
   in the automatic run.
 
 ## Open items
-- 1.4.3 (review fixes, `docs/reviews/2026-12-24-full-review*.md`): not tested by Expand, not built or committed.
-  Skadovsk guards not checked in game. The fixes of the second
-  review (Stealth Overhaul guards, debug log) are checked offline only, after these runs. Runs `20261224-061806` + `-062405`:
-  `basics`, `guard_option`, `sitters`, `talkstop`, `weapon_reaction`, `weapon_live` PASS (`docs/history.md`).
+- 1.4.3 released 2026-12-24 (GitHub). Not tested in game: Skadovsk guards, Zaton B5 commander, the Stealth Overhaul
+  guard fix, debug log. Runs `20261224-061806` + `-062405` (before those last fixes) PASS (`docs/history.md`).
+- Low, open (third review, Expand decides; recommended to leave): a story NPC can skip his line when a dialog is
+  reopened within the theme's pause (`docs/reviews/2026-12-24-full-review-1.4.3-third.md`).
 - The game-hours greeting **is** remembered after save + load (run `20261224-031952`).
 - 1.4.1 automatic run 2026-12-22: farewell, game hours (same session), stop distance PASS (`docs/history.md`).
   Medic voice not checked by ear.
