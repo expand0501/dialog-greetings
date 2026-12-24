@@ -50,7 +50,7 @@ In `mod.json`, both readme titles + history, script header, both MCM text files 
   (**fixed**, `LINGER_THEMES`); again only after 30 m away. Off: vanilla.
 
 ## Open items
-- 1.4.4 built, not released, not tested in game (`tests.md`, "Not automated"): are 6 s right for walking down the stairs?
+- 1.4.4 released 2026-12-24 (GitHub), not tested in game (`tests.md`, "Not automated"): are 6 s right for walking down the stairs?
 - 1.4.3 released 2026-12-24 (GitHub). Not tested in game: Skadovsk guards, Zaton B5 commander, the Stealth Overhaul
   guard fix, debug log. Runs `20261224-061806` + `-062405` (before those last fixes) PASS (`docs/history.md`).
 - Low, open (third review, Expand decides; recommended to leave): a story NPC can skip his line when a dialog is
