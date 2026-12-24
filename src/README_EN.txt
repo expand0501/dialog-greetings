@@ -1,4 +1,4 @@
-Dialog Greetings 1.4.3 by Expand
+Dialog Greetings 1.4.4 by Expand
 Stalkers greet you when you start talking to them - not every time you walk past.
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
@@ -79,9 +79,10 @@ COMPATIBILITY
   weapon warnings (meet_hide_weapon, meet_stop) wherever they are played, except when a
   stalker answers the use key with one.
   It also mutes the walking-past lines of story characters with their own greeting
-  (Sakharov, the Rostok Duty technician, Zhorik and Garik at the bar...) and of the Duty
+  (Sakharov, the Rostok Duty technician, Garik at the bar door...) and of the Duty
   guard on the Rostok hangar catwalk. The Rostok informant keeps his line, but says it only
-  once per visit.
+  once per visit. Zhorik on the stairs to the bar says "Don't stand there" only if you
+  really stand there: still within 5 m of him after about 6 seconds.
 
 FOR MOD AUTHORS
 - dlg_greet.add_greeting_provider(fn): fn(npc, npc_id) returns the name of a sound theme
@@ -95,6 +96,8 @@ One check when a dialog opens and one table lookup when a stalker starts a voice
 walking stalkers adds one "is he talking?" check to each stalker's AI planner update.
 
 VERSION HISTORY
+1.4.4 - Zhorik on the stairs to the Rostok bar has his "Come in! Don't stand there" line back,
+        but only if you stay near him for about 6 seconds. Walk past and he stays silent.
 1.4.3 - "No guard reaction to a drawn weapon" also covers the Skadovsk guards. With weapon
         warnings muted, a stalker who refuses to talk still says why when you press use.
         Fixed: "No reaction to a raised weapon" no longer changes the guards' meet reaction.

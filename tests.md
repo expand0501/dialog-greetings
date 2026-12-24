@@ -28,7 +28,7 @@ Runner: `tools\autotest\mod\gamedata\scripts\zzz_claude_autotest_dg.script`, `ru
 ## Scenarios
 | Scenario | Setup | Proof | UNCLEAR when |
 |---|---|---|---|
-| `basics` | none | version 1.4.3 (script header, text files), wrappers in place, sound theme loaded with `play_always`, no cooldown, MCM page ids/defaults = runner copy = mod `DEFAULTS`, eng strings resolve, rus same ids + cp1251, public API, Skadovsk guard sections listed, `filter_condlist` on fixed condlists vs runner copy, once-per-visit logic with a stubbed vanilla | internals not readable |
+| `basics` | none | version 1.4.4 (script header, text files), wrappers in place, sound theme loaded with `play_always`, no cooldown, MCM page ids/defaults = runner copy = mod `DEFAULTS`, eng strings resolve, rus same ids + cp1251, public API, Skadovsk guard sections listed, `filter_condlist` on fixed condlists vs runner copy, once-per-visit logic with a stubbed vanilla | internals not readable |
 | `greet` | defaults | dialog opens, inner call `dlg_greet_hello` for the partner, `sound_table[id]` = our theme, debug line `greets with` | no dialog / NPC without greeting voice set |
 | `cooldown` | cooldown 60 | 2nd dialog: no greeting, line `greeted N ms ago` | |
 | `cooldown_off` | cooldown 0 | 2nd dialog greets again | |
@@ -51,6 +51,8 @@ Runner: `tools\autotest\mod\gamedata\scripts\zzz_claude_autotest_dg.script`, `ru
 | `sitters` | talk to a sitting stalker (one with a stored "walk" if any) | planner action 199401 never runs, he still sits; logs `movement_type()` of all sitters | no sitter within 60 m |
 
 ## Not automated (for Expand)
+- 1.4.4, Zhorik on the bar stairs, `mute_hello` on: walk straight in = silent; stand within 5 m for 6+ s = one line; again
+  only after 30 m away. `mute_hello` off: he speaks as you approach. Offline part: `tests/unit/linger_test.lua`.
 - How the greeting sounds and whether subtitles show (by ear / eye).
 - Story NPCs at their place (Rostok guards, catwalk zoneguard, informant): only their theme names are checked.
 - Traders / NPCs without greeting voices (no spawnable example).

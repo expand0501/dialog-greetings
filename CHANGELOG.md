@@ -1,5 +1,9 @@
 # Changelog - Dialog Greetings by Expand
 
+- 1.4.4: Zhorik (stairs to the Rostok bar, `bar_guard_prohodi`) says his "Come in! Don't stand there" line again, but
+  with `mute_hello` on only if you are still within 5 m and in his sight 6 s after he noticed you (fixed values,
+  `LINGER_THEMES`); once per approach, again after you were 30 m away. With `mute_hello` off: vanilla, unchanged.
+
 - 1.4.3: `no_guard_weapon_reaction` also covers the three Skadovsk guards (`logic@zat_a2_guarder_1..3`).
   With `mute_warnings` on, a weapon warning answering the use key is no longer muted (Zaton B5 stalker
   commander). Fixed: with Stealth Overhaul Reworked, its squad weapon conditions follow the guard

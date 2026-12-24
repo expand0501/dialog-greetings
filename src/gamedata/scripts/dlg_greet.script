@@ -1,4 +1,4 @@
--- Dialog Greetings 1.4.3 by Expand
+-- Dialog Greetings 1.4.4 by Expand
 -- Stalkers say their greeting line when you open a dialog with them, and (MCM) no longer greet you
 -- when you just walk past them.
 --
@@ -21,7 +21,8 @@
 --    section in the xr_meet.init_meet wrapper), and optionally the weapon warnings meet_hide_weapon /
 --    meet_stop (MCM mute_warnings). A walking-past line played by a logic effect %=play_sound(theme)%
 --    is listed by theme name in HELLO_THEMES. Lines in ONCE_THEMES play only once per level visit
---    (e.g. the Rostok informant), then they are muted until the next load.
+--    (e.g. the Rostok informant), then they are muted until the next load. Lines in LINGER_THEMES
+--    (Zhorik, "don't stand there") play only if you stay near the NPC for a few seconds.
 --  * Monolith: their own greeting files are silent, so they borrow other factions' lines, both in the
 --    dialog and walking past (dlg_greet_mono.script).
 --  * No per-frame work: callbacks when a dialog opens and closes, one table lookup per NPC sound request.
@@ -50,6 +51,13 @@ local ONCE_THEMES = {
 	-- close_snd_hello, 3 m, repeats every 100 s (script_sound_mlr.ltx)
 	bar_informer_1_mlr = true,
 }
+-- an NPC's own walking-past lines that (with mute_hello on) play only if you are still near him this many
+-- seconds after they were due: theme -> seconds
+local LINGER_THEMES = {
+	-- Zhorik on the stairs to the Rostok bar, "come in, don't stand there": bar_guard2.ltx, 5 m
+	bar_guard_prohodi = 6,
+}
+local LINGER_DIST_SQR = 5 * 5
 
 -- settings changed by MCM; the only defaults table: used without MCM, and dlg_greet_mcm.script reads it
 DEFAULTS = {
@@ -609,6 +617,33 @@ local function is_own_hello(npc_id, sound)
 	return rec ~= nil and rec.themes[sound] == true
 end
 
+-- Plays a line (dialog greeting, lingering) through the whole xr_sound.set_sound_play wrapper chain, but past our own
+-- walking-past filter (an NPC's own greeting theme is muted there).
+local function play_unfiltered(npc_id, name)
+	unfiltered_id = npc_id
+	local ok, err = pcall(xr_sound.set_sound_play, npc_id, name)
+	unfiltered_id = nil
+	if not ok then error(err, 0) end
+end
+
+-- Time event, once per approach (xr_meet asks for the line again only after you were 30 m away): says a
+-- LINGER_THEMES line if you are still near the NPC and he sees you. Returns true: the event is done.
+local function say_if_lingering(npc_id, sound)
+	local actor = db.actor
+	local st = db.storage[npc_id]
+	local npc = st and st.object
+	if not (MUTE_HELLO and actor and actor:alive() and npc and npc:alive()) then return true end
+	if not is_own_hello(npc_id, sound) then return true end
+	if npc:position():distance_to_sqr(actor:position()) > LINGER_DIST_SQR or not npc:see(actor) then
+		dbg("npc %s: you did not stay, no %s", npc_id, sound)
+		return true
+	end
+	if npc:relation(actor) == game_object.enemy or state_mgr.is_npc_in_combat(npc) then return true end
+	dbg("npc %s: you are still here, %s", npc_id, sound)
+	play_unfiltered(npc_id, sound)
+	return true
+end
+
 local function set_sound_play_filtered(npc_id, sound, ...)
 	if sound and npc_id ~= unfiltered_id then
 		if (MUTE_HELLO and HELLO_THEMES[sound])
@@ -622,6 +657,10 @@ local function set_sound_play_filtered(npc_id, sound, ...)
 				return play_once(npc_id, sound, ...)
 			end
 			if is_own_hello(npc_id, sound) then
+				local wait = LINGER_THEMES[sound]
+				if wait then
+					CreateTimeEvent("dlg_greet_linger", npc_id, wait, say_if_lingering, npc_id, sound)
+				end
 				log_muted(npc_id, sound, ", own meet greeting")
 				return nil
 			end
@@ -718,15 +757,6 @@ local function provided_theme(npc, npc_id)
 		end
 	end
 	return nil
-end
-
--- Plays our dialog greeting through the whole xr_sound.set_sound_play wrapper chain, but past our own
--- walking-past filter (an NPC's own greeting theme is muted there).
-local function play_unfiltered(npc_id, name)
-	unfiltered_id = npc_id
-	local ok, err = pcall(xr_sound.set_sound_play, npc_id, name)
-	unfiltered_id = nil
-	if not ok then error(err, 0) end
 end
 
 -- When PDA resets a different NPC, a replay can keep both the same slot and the same false playback flag.
